@@ -16,11 +16,28 @@ function getQs(){
 }
 
 // ---- Keep typed text when a button re-draws the screen ----
-const keepUser=()=>{const u=$("#u");if(u)S.user=u.value};
+const keepUser=()=>{const u=$("#u");if(u)U.u=u.value};
 const keepDob=()=>{const d=$("#dob");if(d)U.dob=d.value};
 
 // ---- Login / navigation ----
-const cont=()=>{const u=$("#u").value.trim();if(u.length<3){U.err="Enter a username with at least 3 characters.";return R()}S.user=u.slice(0,24);sv();if(!(S.gender&&S.dob&&S.state))return openSetup(true);go("home")};
+// Accounts live in this browser only (see README). The password is a device hint,
+// not real authentication: it keeps the wrong person out of a shared laptop, nothing more.
+const hashPw=s=>{let h=5381;for(const c of String(s))h=(h*33^c.charCodeAt(0))>>>0;return "h"+h.toString(36)};
+const accGet=n=>(S.acc||{})[n];
+const afterAuth=()=>{U.u="";if(!(S.gender&&S.dob&&S.state))return openSetup(true);go("home")};
+// show the message in the form that is already on screen, so nothing typed is lost
+const authErr=m=>{U.err=m;const n=$("#autherr");if(n){n.textContent=m;return}return R()};
+const checkAuth=mode=>{
+  const u=($("#u").value||"").trim(),p=($("#p").value||""),c=$("#p2")?$("#p2").value:undefined,h=hashPw(p);
+  if(u.length<3)return authErr("Enter a username with at least 3 characters.");
+  if(p.length<6)return authErr("Use a password with at least 6 characters.");
+  if(mode=="up"&&c!==p)return authErr("The two passwords do not match.");
+  const name=u.slice(0,24),stored=accGet(name);
+  if(stored&&stored!==h)return authErr(mode=="up"?"That username already has a different password here. Try signing in.":"That password does not match this username on this device.");
+  if(!stored){S.acc=S.acc||{};S.acc[name]=h}
+  U.err="";S.user=name;sv();afterAuth()};
+const cont=()=>checkAuth("in");
+const signUp=()=>checkAuth("up");
 const pick=n=>{S.state=n;sv();if(U.v=="select")go("home");else R()};
 const openChat=()=>{if(!S.peers){if(S.gender&&S.dob&&S.state&&age(S.dob)>=13){makePeers();sv();return go("chatlist")}U.gender=S.gender||"";U.dob=S.dob||"";return go("chatinfo")}go("chatlist")};
 const info=t=>{const s=S.state||"Lagos",txt=(STATE_INFO[s]||{})[t]||(t=="State Slogan"?`"${slog(s)}"`:`Demo content for ${s}. Add real ${t.toLowerCase()} details in js/data.js.`);openModal(`<h3>${t} · ${s}</h3><p>${txt}</p><button class="full" onclick="closeModal()">Close</button>`)};

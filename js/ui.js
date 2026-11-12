@@ -8,7 +8,13 @@ const slug=n=>n.toLowerCase().replace(/[^a-z]+/g,"-");
 
 const flag=(w=44)=>`<svg width="${w}" height="${Math.round(w*.7)}" viewBox="0 0 30 21" role="img" aria-label="Nigerian flag"><rect width="30" height="21" rx="4" fill="#0a8a4f" stroke="#fff" stroke-opacity=".7"/><rect x="10" width="10" height="21" fill="#fff"/></svg>`;
 // Shows your image if the file exists in assets/images, otherwise the emoji.
-const pic=(file,fb,size=44)=>`<span class="pic" style="--s:${size}px"><i>${fb}</i><img src="assets/images/${file}" alt="" onerror="this.remove()"></span>`;
+// A file that is missing is remembered for this visit, so it is requested once
+// instead of on every render. Reload after adding a picture and it appears.
+const MISSING=new Set();
+const imgFail=f=>MISSING.add(f);
+const pic=(file,fb,size=44)=>{
+  const img=MISSING.has(file)?"":`<img src="assets/images/${file}" alt="" loading="lazy" decoding="async" onerror="imgFail('${file}');this.remove()">`;
+  return `<span class="pic" style="--s:${size}px"><i>${fb}</i>${img}</span>`};
 const brand=()=>`<div class="c" style="margin:12px 0">${flag()}<h1 style="font-size:30px">Naija<b>StackForge</b></h1><p class="m">Explore • Celebrate • Connect</p><p class="gold">🎄 DECEMBER EDITION · 2026</p></div>`;
 const avatar=(g,size)=>pic(g=="Female"?"avatar-f.png":"avatar-m.png",g=="Female"?"👩🏾":"👨🏾",size);
 
@@ -29,4 +35,8 @@ const nav=()=>{const act={statepage:"states",quiz:"games",chatlist:"community",c
 const tiles=()=>ST.filter(s=>s[0].toLowerCase().includes(U.q.toLowerCase())).map(s=>`<div class="st ${S.state==s[0]?"on":""}" onclick="${U.v=="states"?"viewState":"pick"}('${s[0]}')">${flag(26)}<br><b>${s[0]}</b><br><small>${s[1]}</small></div>`).join("")||`<p>No state matches "${esc(U.q)}".</p>`;
 const grid=()=>`<input placeholder="🔍 Search states" aria-label="Search states" value="${esc(U.q)}" oninput="U.q=this.value;$('#gridbox').innerHTML=tiles()"><div class="grid" id="gridbox">${tiles()}</div>`;
 
-const board=()=>{const b=[["Adaeze",980],["Ibrahim",910],["Kelechi",860],["Funke",790],[S.user||"You",S.pts,1]].sort((a,b)=>b[1]-a[1]);return `<div class="lb"><b class="m">🏆 Top Five Leaderboard</b><div class="row">${b.map((x,i)=>`<span class="chip">${["🥇","🥈","🥉","4","5"][i]} ${x[2]?mypic(22):pic("user.png","🙂",22)} ${esc(x[0])} · ${x[1]}</span>`).join("")}</div></div>`};
+const board=()=>{const me=esc(S.user||"You");
+  // Sample people keep modest scores so a real player can reach the top five.
+  const all=[["Adaeze",140],["Ibrahim",110],["Kelechi",85],["Funke",60],[me,S.pts,1]];
+  const b=all.filter((x,i)=>i===all.length-1||x[0]!==me).sort((x,y)=>y[1]-x[1]).slice(0,5);
+  return `<div class="lb"><b class="m">🏆 Top Five Leaderboard</b><div class="row">${b.map((x,i)=>`<span class="chip">${["🥇","🥈","🥉","4","5"][i]} ${x[2]?mypic(22):pic("user.png","🙂",22)} ${esc(x[0])} · ${x[1]}</span>`).join("")}</div></div>`};

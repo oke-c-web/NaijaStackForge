@@ -1,26 +1,28 @@
 # NaijaStackForge – December Edition 2026
-Explore • Celebrate • Connect. Built on NaijaWeb, so you can switch back to the normal community version after the season.
+Explore • Celebrate • Connect. A free, static community app for Nigerian states, built to run for the season and then step aside for the normal community version.
 
-A free, static community app for Nigerian states. Plain HTML, CSS and JavaScript: no build step, no paid service.
+Plain HTML, CSS and JavaScript: no build step, no paid service, no account on anyone's server.
 
 ## Structure
 ```
-naijaweb/
-├── index.html          Page shell, loads CSS and scripts
+NaijaStackForge/
+├── index.html          Page shell, loads CSS and scripts in order
 ├── serve.py            Optional local test server (python serve.py)
 ├── README.md
 ├── css/
-│   └── style.css       Dark green + white theme, mint #12E3A4, rounded cards
+│   └── style.css       Blue #0a3a8a base, deep #072c6b, bright #1553c4, red #d62839
+│                       accents, mint #5be39a highlights, white cards. Phone-first,
+│                       with a wider layout and a top bar from 1100px.
 ├── js/
 │   ├── data.js         37 states, zones, slogans, About cards, timeline, quiz bank, sample peers
 │   ├── store.js        Saved data (localStorage, try/catch) + on-screen state
-│   ├── ui.js           Shared helpers: flag logo, images with emoji fallback, nav bar, state grid, leaderboard
-│   ├── views.js        User screens: login, welcome, select state, community, chat info, chat list, chat + game, profile
+│   ├── ui.js           Shared helpers: flag, images with emoji fallback, nav, state grid, leaderboard
+│   ├── views.js        Screens: login/sign up, welcome, select state, community, chat info, chat + game, profile
 │   ├── admin.js        Admin dashboard (demo numbers)
-│   ├── profile.js      NEW: users create and edit their own profile (photo, username, gender, date of birth, state, bio, interests)
-│   ├── landing.js      NEW: the landing page visitors see first (hero, countdown band, features, about)
-│   ├── december.js     NEW: countdowns, events, state celebrations, daily quiz, gift exchange, giving, New Year goals
-│   └── app.js          Actions: login, matching, 30-question quiz builder, chat, profile, start-up
+│   ├── profile.js      Users create and edit their own profile (photo, username, gender, date of birth, state, bio, interests)
+│   ├── landing.js      The landing page visitors see first (hero, countdown band, features, about)
+│   ├── december.js     Countdowns, events, state celebrations, daily quiz, gift exchange, giving, New Year goals
+│   └── app.js          Actions: sign in / sign up, matching, 30-question quiz builder, chat, profile, start-up
 └── assets/images/      Your pictures (optional, see below)
 ```
 
@@ -29,18 +31,27 @@ naijaweb/
 - Or: `python serve.py`, then open http://localhost:8000
 
 ## Host it free
-- **GitHub Pages:** push the folder to a repo, then Settings → Pages → deploy from the main branch.
+- **GitHub Pages:** push the folder to a repo, then Settings → Pages → deploy from the main branch. Private repos need a paid GitHub plan for Pages; make the repo public if you want Pages for free.
 - **Netlify:** drag the whole folder onto app.netlify.com/drop.
 - **Cloudflare Pages:** create a project and choose direct upload.
 
 ## Your images
-Every picture falls back to an emoji, so the app works with no images. To use yours, add files with these names to `assets/images/`:
+Every picture falls back to an emoji, so the app works with no images at all. To use yours, add files with these names inside `assets/images/`:
 `avatar-f.png`, `avatar-m.png`, `user.png`, `landmarks/1.jpg` to `landmarks/12.jpg` (the welcome-page map), and `states/<state-name>.png` for crests, for example `states/lagos.png`, `states/akwa-ibom.png`.
 
+A picture that is missing is remembered for the rest of the visit instead of being requested again on every screen, which keeps the console clean. Add the file and reload the page and it appears straight away.
+
+## Accounts (demo only)
+There is no server, so an account is just a record in this browser: the username and a hash of the password live in `localStorage`, never sent anywhere.
+- **Create account** asks for the password twice and stores it, so a shared laptop can hold separate profiles.
+- **Sign in** asks for the username and password and refuses a mismatch.
+- The hash is not real security: anyone with the browser's developer tools can read or clear it. Real accounts need a backend, for example Supabase's free tier.
+
 ## What is demo
-- No server: accounts and passwords stay in your browser (passwords are never stored).
-- Peers, chat replies, leaderboard names and all admin numbers are sample data. Real peer chat needs a backend (for example Supabase's free tier).
-- The admin code `NAIJA-ADMIN` is checked in the browser, so it is not secure.
+- No server: everything you create is in this browser's `localStorage` and disappears if it is cleared.
+- Peers, chat replies, and all admin numbers are sample data. Real peer chat needs a backend.
+- The admin code `NAIJA-ADMIN` is checked in the browser (`js/admin.js`), so it is visible to anyone. Keep it for demos only.
+- Leaderboard: the four sample players sit at 140, 110, 85 and 60 points, so a real player reaches the top five with about fourteen correct answers. It is still sample data, not other people.
 - Quiz: each state gets 30 questions (state capital, zone and slogan, extra questions from `STATE_Q`, then Nigeria general knowledge). Add state-specific questions in `STATE_Q` in `js/data.js`.
 - State "About" text is placeholder except a couple of Lagos entries. Add yours in `STATE_INFO`.
 - Safety rules built in: chat is for ages 13+, one-to-one only, 2 spaces per user, opposite gender, similar age, and under-18s are only matched with under-18s.

@@ -27,7 +27,7 @@ const openSetup=isNew=>{
   U.pfNew=!!isNew;go("setup");
 };
 
-VIEWS.setup=()=>{const f=U.pf;return `${U.pfNew?brand():`<button class="o" onclick="go('profile')">← Back</button>`}
+VIEWS.setup=()=>{const f=U.pf||(U.pf={user:S.user||"",gender:S.gender||"",dob:S.dob||"",state:S.state||"",bio:S.bio||"",interests:(S.interests||[]).slice(),photo:S.photo||""});return `${U.pfNew?brand():`<button class="o" onclick="go('profile')">← Back</button>`}
 <h2 class="c">${U.pfNew?"Create your profile":"Edit your profile"}</h2>
 <div class="card c">${photoHtml(f.photo,96)}<br>
 <input type="file" id="pfile" accept="image/*" style="display:none" onchange="photoPick(this)">
@@ -40,7 +40,7 @@ VIEWS.setup=()=>{const f=U.pf;return `${U.pfNew?brand():`<button class="o" oncli
 <div class="demo" style="color:#456">You must be 13 or older. Chat partners see only your age.</div>
 <label for="ps"><b>Your state</b></label><select id="ps" onchange="U.pf.state=this.value"><option value="">Choose your state</option>${ST.map(s=>`<option ${f.state==s[0]?"selected":""}>${s[0]}</option>`).join("")}</select>
 <label for="pb"><b>Short bio</b></label><textarea id="pb" rows="3" maxlength="120" oninput="U.pf.bio=this.value" placeholder="Tell people about yourself">${esc(f.bio)}</textarea>
-<b>Interests</b> <small>(pick up to 5)</small><div class="row" style="margin:6px 0 10px">${INTERESTS.map(t=>`<span class="chip pill ${f.interests.includes(t)?"on":""}" onclick="pfTog('${t}')">${t}</span>`).join("")}</div>
+<b>Interests</b> <small>(pick up to 5)</small><div class="row" style="margin:6px 0 10px">${INTERESTS.map(t=>`<span class="chip pill ${(f.interests||[]).includes(t)?"on":""}" onclick="pfTog('${t}')">${t}</span>`).join("")}</div>
 <div class="err">${U.err}</div><button class="full" onclick="pfSave()">${U.pfNew?"Save and continue":"Save changes"}</button></div>`};
 
 const pfTog=t=>{const l=U.pf.interests;U.err="";const i=l.indexOf(t);if(i>=0)l.splice(i,1);else if(l.length<5)l.push(t);else U.err="You can pick up to 5 interests.";R()};
