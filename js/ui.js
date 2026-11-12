@@ -20,7 +20,8 @@ const avatar=(g,size)=>pic(g=="Female"?"avatar-f.png":"avatar-m.png",g=="Female"
 
 const R=()=>{
   const a=$("#app");a.className=U.v=="admin"?"w":U.v=="landing"?"lp":"";
-  a.innerHTML=(VIEWS[U.v]||VIEWS.login)()+(U.modal?`<div class="mod"><div class="card" role="dialog">${U.modal}</div></div>`:"")+(NAVVIEWS.includes(U.v)?nav():"");
+  const flash=U.flash||"";U.flash="";   // one-off message, shown once then forgotten
+  a.innerHTML=(flash?`<div class="note" role="status">${esc(flash)}</div>`:"")+(VIEWS[U.v]||VIEWS.login)()+(U.modal?`<div class="mod"><div class="card" role="dialog">${U.modal}</div></div>`:"")+(NAVVIEWS.includes(U.v)?nav():"");
   if(typeof tick=="function")tick();
 };
 const go=v=>{U.v=v;U.menu=false;U.modal="";U.err="";R();scrollTo(0,0)};

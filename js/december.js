@@ -56,7 +56,13 @@ const EVENTS=[
 {t:"New Year's Eve countdown parties",d:"2026-12-31",s:"All states",k:"Party"},
 {t:"New Year's Day",d:"2027-01-01",s:"All states",k:"Holiday"}
 ];
-const allEvents=()=>[...EVENTS,...(S.events||[]).map((e,i)=>({...e,own:i}))].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
+// Every event carries the shared content fields (image, alt, credit, licence, status,
+// source, lastChecked). Sample and user-added events have no source yet, so they read
+// "needs source" instead of claiming a check nobody did.
+const allEvents=()=>[
+  ...EVENTS.map(e=>withContent(e)),
+  ...(S.events||[]).map((e,i)=>Object.assign({},withContent(e),{own:i}))
+].sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:0);
 
 const DEC_Q=[
 ["Christmas Day is on which date?",["25 December","24 December","26 December","1 January"],0],
@@ -91,7 +97,7 @@ function decText(s,k){
 }
 const decInfo=k=>{const s=U.bs||S.state||"Lagos",c=DEC_CARDS.find(x=>x[2]==k);openModal(`<h3>${c[0]} ${c[1]} · ${s}</h3><p>${decText(s,k)}</p><p class="demo">General guide for the ${ZONE_OF[s]} zone unless noted. Add state-specific detail in js/december.js.</p><button class="full" onclick="closeModal()">Close</button>`)};
 const viewState=n=>{U.bs=n;go("statepage")};
-const evCard=e=>`<div class="card"><div class="row sp"><b>${esc(e.t)}</b><span class="tag">${e.k}</span></div><small>${fmtD(e.d)} · ${esc(e.s)}${e.demo?" · sample":""}</small>${e.note?`<br><small>${e.note}</small>`:""}${e.own!=null?`<br><a href="#" style="font-size:12px" onclick="delEvent(${e.own});return false">Remove my event</a>`:""}</div>`;
+const evCard=e=>`<div class="card"><div class="row sp"><b>${esc(e.t)}</b><span class="tag">${e.k}</span></div><small>${fmtD(e.d)} · ${esc(e.s)}${e.demo?" · sample":""} ${contentBadge(e)}</small>${e.note?`<br><small>${esc(e.note)}</small>`:""}${e.image?`<br><small>Photo: ${esc(e.credit||"credit needed")}${e.licence?` · ${esc(e.licence)}`:""}</small>`:""}${e.own!=null?`<br><a href="#" style="font-size:12px" onclick="delEvent(${e.own});return false">Remove my event</a>`:""}</div>`;
 
 /* ---------- Screens ---------- */
 VIEWS.home=()=>{
@@ -123,7 +129,7 @@ VIEWS.statepage=()=>{
   const s=U.bs||S.state||"Lagos";
   return `<button class="o" onclick="go('states')">← All states</button>
 <div class="card hero"><div class="row">${pic(`states/${slug(s)}.png`,"🛡️",54)}<div><h2>${s}</h2><small>Capital: ${cap(s)} · ${ZONE_OF[s]}</small><br><i class="gold">"${slog(s)}"</i></div></div></div>
-${s!=S.state?`<button class="o full" onclick="S.state='${s}';sv();R()">Make ${s} my state</button>`:""}
+${s!=S.state?`<button class="o full" onclick="if(needLogin('Please log in to save.')){S.state='${s}';sv();R()}">Make ${s} my state</button>`:""}
 <h3>December in ${s}</h3><div class="grid">${DEC_CARDS.map(c=>`<div class="card c" style="margin:0;cursor:pointer" onclick="decInfo('${c[2]}')"><div style="font-size:26px">${c[0]}</div><small>${c[1]}</small></div>`).join("")}</div>
 <p class="demo">Zone-level guides, not exhaustive. Add real state details in js/december.js.</p>`;
 };
@@ -169,27 +175,27 @@ const nyTab=()=>{const n=S.ny||(S.ny={ach:[],goals:[],ref:""});
 <p class="demo">Saved only in this browser.</p>`};
 
 /* ---------- Actions ---------- */
-const addEventAsk=()=>openModal(`<h3>Add an event</h3><input id="et" maxlength="60" placeholder="Event name" aria-label="Event name"><input id="ed" type="date" aria-label="Date"><select id="es" aria-label="State"><option>All states</option>${ST.map(s=>`<option>${s[0]}</option>`).join("")}</select><select id="ek" aria-label="Type">${EKINDS.map(k=>`<option>${k}</option>`).join("")}</select><div class="err" id="ee"></div><button class="full" onclick="addEvent()">Add event</button><button class="o full" onclick="closeModal()">Cancel</button>`);
-const addEvent=()=>{const t=$("#et").value.trim(),d=$("#ed").value;if(!t||!d){$("#ee").textContent="Add a name and a date.";return}(S.events=S.events||[]).push({t:t.slice(0,60),d,s:$("#es").value,k:$("#ek").value});sv();closeModal()};
-const delEvent=i=>{S.events.splice(i,1);sv();R()};
+const addEventAsk=()=>{if(!needLogin("Please log in to post an event."))return;openModal(`<h3>Add an event</h3><input id="et" maxlength="60" placeholder="Event name" aria-label="Event name"><input id="ed" type="date" aria-label="Date"><select id="es" aria-label="State"><option>All states</option>${ST.map(s=>`<option>${s[0]}</option>`).join("")}</select><select id="ek" aria-label="Type">${EKINDS.map(k=>`<option>${k}</option>`).join("")}</select><div class="err" id="ee"></div><button class="full" onclick="addEvent()">Add event</button><button class="o full" onclick="closeModal()">Cancel</button>`)}
+const addEvent=()=>{if(!needLogin("Please log in to post an event."))return;const t=$("#et").value.trim(),d=$("#ed").value;if(!t||!d){$("#ee").textContent="Add a name and a date.";return}(S.events=S.events||[]).push({t:t.slice(0,60),d,s:$("#es").value,k:$("#ek").value});sv();closeModal()};
+const delEvent=i=>{if(!needLogin("Please log in to save."))return;S.events.splice(i,1);sv();R()};
 
 const dailyQs=()=>{const r=rng([...today()].reduce((a,c)=>a+c.charCodeAt(0)*7,3));return shuf([...DEC_Q,...GENERIC.slice(0,12)],r).slice(0,5).map(x=>buildQ(x,r))};
-const startQuiz=k=>{const first=!(S.daily&&S.daily.d==today());U.qz=k=="daily"?{kind:k,title:"Daily December Quiz",qs:dailyQs(),i:0,ans:null,score:0,pts:first?10:0,first}:{kind:k,title:`${S.state||"Lagos"} State Quiz`,qs:getQs().slice(),i:0,ans:null,score:0,pts:10};go("quiz")};
-const answerQ=i=>{const z=U.qz;if(z.ans!=null)return;z.ans=i;if(i==z.qs[z.i].c){z.score++;S.pts+=z.pts;sv()}R()};
-const nextQ=()=>{const z=U.qz;z.ans=null;z.i++;
+const startQuiz=k=>{if(!needLogin("Please log in to play."))return;const first=!(S.daily&&S.daily.d==today());U.qz=k=="daily"?{kind:k,title:"Daily December Quiz",qs:dailyQs(),i:0,ans:null,score:0,pts:first?10:0,first}:{kind:k,title:`${S.state||"Lagos"} State Quiz`,qs:getQs().slice(),i:0,ans:null,score:0,pts:10};go("quiz")};
+const answerQ=i=>{if(!needLogin("Please log in to play."))return;const z=U.qz;if(z.ans!=null)return;z.ans=i;if(i==z.qs[z.i].c){z.score++;S.pts+=z.pts;sv()}R()};
+const nextQ=()=>{if(!needLogin("Please log in to play."))return;const z=U.qz;z.ans=null;z.i++;
   if(z.i>=z.qs.length){z.done=true;S.games++;
     if(z.kind=="daily"&&z.first){S.daily={d:today(),score:z.score};S.streak=S.last==yday()?(S.streak||0)+1:1;S.last=today()}
     sv()}
   R()};
 
-const giftJoin=v=>{S.gift=S.gift||{};S.gift.in=!!v;if(!v)S.gift.giftee=null;sv();R()};
-const giftSave=()=>{S.gift.wish=$("#gw").value.slice(0,100);sv();notice("Wishlist saved.")};
-const giftDraw=()=>{
+const giftJoin=v=>{if(!needLogin("Please log in to join the gift exchange."))return;S.gift=S.gift||{};S.gift.in=!!v;if(!v)S.gift.giftee=null;sv();R()};
+const giftSave=()=>{if(!needLogin("Please log in to join the gift exchange."))return;S.gift.wish=$("#gw").value.slice(0,100);sv();notice("Wishlist saved.")};
+const giftDraw=()=>{if(!needLogin("Please log in to join the gift exchange."))return;
   if(!S.dob)return openModal(`<p>Fill in your gender and date of birth in Chat Info first, so we can match you with your age group.</p><button class="full" onclick="closeModal();openChat()">Go to Chat Info</button>`);
   const minor=age(S.dob)<18,l=GIFTEES.map((x,i)=>[x,i]).filter(x=>(x[0][2]<18)==minor);
   S.gift.giftee=l[Math.random()*l.length|0][1];sv();R()};
-const logKind=()=>{const i=$("#kd"),t=i.value.trim();if(!t)return;S.kind=S.kind||[];const n=S.kind.filter(k=>k.d==today()).length;S.kind.push({t:t.slice(0,100),d:today()});if(n<3)S.pts+=5;sv();R()};
-const nyAdd=k=>{const v=$(k=="ach"?"#na":"#ng").value.trim();if(!v)return;const n=S.ny;if(k=="ach")n.ach.push(v.slice(0,100));else n.goals.push({t:v.slice(0,100),done:false});sv();R()};
-const nyDel=(k,i)=>{S.ny[k].splice(i,1);sv();R()};
-const nyTog=i=>{S.ny.goals[i].done=!S.ny.goals[i].done;sv()};
-const nySave=()=>{S.ny.ref=$("#nr").value.slice(0,500);sv();notice("Reflection saved.")};
+const logKind=()=>{if(!needLogin("Please log in to post."))return;const i=$("#kd"),t=i.value.trim();if(!t)return;S.kind=S.kind||[];const n=S.kind.filter(k=>k.d==today()).length;S.kind.push({t:t.slice(0,100),d:today()});if(n<3)S.pts+=5;sv();R()};
+const nyAdd=k=>{if(!needLogin("Please log in to save."))return;const v=$(k=="ach"?"#na":"#ng").value.trim();if(!v)return;const n=S.ny;if(k=="ach")n.ach.push(v.slice(0,100));else n.goals.push({t:v.slice(0,100),done:false});sv();R()};
+const nyDel=(k,i)=>{if(!needLogin("Please log in to save."))return;S.ny[k].splice(i,1);sv();R()};
+const nyTog=i=>{if(!needLogin("Please log in to save."))return;S.ny.goals[i].done=!S.ny.goals[i].done;sv()};
+const nySave=()=>{if(!needLogin("Please log in to save."))return;S.ny.ref=$("#nr").value.slice(0,500);sv();notice("Reflection saved.")};

@@ -38,8 +38,20 @@ const checkAuth=mode=>{
   U.err="";S.user=name;sv();afterAuth()};
 const cont=()=>checkAuth("in");
 const signUp=()=>checkAuth("up");
+
+// ---- Guests: they can look around, but anything that plays, saves, posts,
+// uploads, chats or joins needs an account. Every such button asks this one function. ----
+const isGuest=()=>{const u=S.user||"";return !u||/^Guest\d+$/i.test(u)};
+const needLogin=message=>{
+  if(!isGuest())return true;
+  U.mode="in";U.u="";
+  go("login");
+  authErr(message||"Please log in to do this.");
+  return false;
+};
+const guestIn=()=>{S.user="Guest"+(100+Math.random()*899|0);sv();go(S.state?"home":"welcome")};
 const pick=n=>{S.state=n;sv();if(U.v=="select")go("home");else R()};
-const openChat=()=>{if(!S.peers){if(S.gender&&S.dob&&S.state&&age(S.dob)>=13){makePeers();sv();return go("chatlist")}U.gender=S.gender||"";U.dob=S.dob||"";return go("chatinfo")}go("chatlist")};
+const openChat=()=>{if(!needLogin("Please log in to chat."))return;if(!S.peers){if(S.gender&&S.dob&&S.state&&age(S.dob)>=13){makePeers();sv();return go("chatlist")}U.gender=S.gender||"";U.dob=S.dob||"";return go("chatinfo")}go("chatlist")};
 const info=t=>{const s=S.state||"Lagos",txt=(STATE_INFO[s]||{})[t]||(t=="State Slogan"?`"${slog(s)}"`:`Demo content for ${s}. Add real ${t.toLowerCase()} details in js/data.js.`);openModal(`<h3>${t} · ${s}</h3><p>${txt}</p><button class="full" onclick="closeModal()">Close</button>`)};
 const adminAsk=()=>openModal(`<h3>Admin code</h3><input id="ac" type="password" placeholder="Enter code" aria-label="Admin code"><div class="err" id="ae"></div><button class="full" onclick="adminGo()">Open</button><button class="o full" onclick="closeModal()">Cancel</button>`);
 const adminGo=()=>{if($("#ac").value==ADMIN_CODE)go("admin");else $("#ae").textContent="Wrong code."};
@@ -51,7 +63,7 @@ const makePeers=()=>{
   const pool=PEERS.filter(x=>x[1]==g&&(x[2]<18)==minor).sort((x,y)=>(Math.abs(x[2]-a)-1.5*shared(x))-(Math.abs(y[2]-a)-1.5*shared(y))).slice(0,2);
   S.peers=pool.map((x,i)=>({n:x[0],g:x[1]=="F"?"Female":"Male",a:x[2],s:ST[(i*11+a)%ST.length][0],bio:x[3],tags:x[4],born:new Date().getFullYear()-x[2],score:Math.min(99,Math.max(60,92-4*Math.abs(x[2]-a)+4*shared(x)))}));
 };
-const chatNext=()=>{keepDob();
+const chatNext=()=>{if(!needLogin("Please log in to chat."))return;keepDob();
   if(!S.state){U.err="Select your state first.";return R()}
   if(!U.gender){U.err="Choose a gender.";return R()}
   if(!U.dob||age(U.dob)<13){U.err="You must be 13 or older to chat.";return R()}
@@ -59,11 +71,11 @@ const chatNext=()=>{keepDob();
 
 // ---- Chat ----
 const addEmoji=()=>{const i=$("#mi");i.value+=["😊","😂","🇳🇬","🔥","👍"][Math.random()*5|0];i.focus()};
-const send=()=>{const i=$("#mi");if(!i.value.trim())return;
+const send=()=>{if(!needLogin("Please log in to chat."))return;const i=$("#mi");if(!i.value.trim())return;
   const t=new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}),k=U.ci;
   (S.msgs[k]=S.msgs[k]||[]).push({me:1,t:esc(i.value),time:t});sv();R();$("#mi").focus();
   setTimeout(()=>{S.msgs[k].push({t:["Nice! Tell me more 😊","Haha, true!","Want to try the state game?"][Math.random()*3|0],time:t});sv();if(U.v=="chat"&&U.ci==k)R()},1200)};
-const answer=i=>{if(U.ans!=null)return;const Q=getQs()[U.qi%getQs().length];U.ans=i;S.games++;if(i==Q.c)S.pts+=10;if(Math.random()<.5)U.peerPts+=10;sv();R()};
+const answer=i=>{if(!needLogin("Please log in to play."))return;if(U.ans!=null)return;const Q=getQs()[U.qi%getQs().length];U.ans=i;S.games++;if(i==Q.c)S.pts+=10;if(Math.random()<.5)U.peerPts+=10;sv();R()};
 
 // ---- Profile ----
 const editP=()=>openModal(`<h3>Edit Profile</h3><input id="eu" value="${esc(S.user||"")}" placeholder="Username" aria-label="Username"><input id="eb" value="${esc(S.bio||"")}" placeholder="Short bio" aria-label="Bio"><button class="full" onclick="S.user=$('#eu').value.trim()||S.user;S.bio=$('#eb').value.slice(0,120);sv();closeModal()">Save changes</button>`);

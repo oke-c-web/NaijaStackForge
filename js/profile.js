@@ -5,23 +5,6 @@ const INTERESTS=["Music","Food","Travel","Sports","Tech","Books","Art","Fashion"
 const photoHtml=(src,sz=44)=>src?`<span class="pic" style="--s:${sz}px"><img src="${src}" alt="Profile photo"></span>`:`<span class="pic" style="--s:${sz}px"><i>👤</i></span>`;
 const mypic=(sz=44)=>photoHtml(S.photo,sz);
 
-// Reads a chosen image, crops it square, shrinks it, and stores it as text (so it fits in localStorage)
-const photoPick=inp=>{
-  const f=inp.files&&inp.files[0];if(!f)return;
-  if(!/^image\//.test(f.type)){notice("Please choose an image file.");return}
-  if(f.size>8*1024*1024){notice("That image is too large. Choose one under 8 MB.");return}
-  const r=new FileReader();
-  r.onload=()=>{const im=new Image();
-    im.onload=()=>{const c=document.createElement("canvas"),n=240;c.width=c.height=n;
-      const s=Math.min(im.width,im.height);c.getContext("2d").drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,n,n);
-      const d=c.toDataURL("image/jpeg",.82);
-      if(U.v=="setup")U.pf.photo=d;else{S.photo=d;sv()}
-      R()};
-    im.onerror=()=>notice("Could not read that image. Try another one.");
-    im.src=r.result};
-  r.readAsDataURL(f);
-};
-
 const openSetup=isNew=>{
   U.pf={user:S.user||"",gender:S.gender||"",dob:S.dob||"",state:S.state||"",bio:S.bio||"",interests:(S.interests||[]).slice(),photo:S.photo||""};
   U.pfNew=!!isNew;go("setup");
@@ -30,9 +13,8 @@ const openSetup=isNew=>{
 VIEWS.setup=()=>{const f=U.pf||(U.pf={user:S.user||"",gender:S.gender||"",dob:S.dob||"",state:S.state||"",bio:S.bio||"",interests:(S.interests||[]).slice(),photo:S.photo||""});return `${U.pfNew?brand():`<button class="o" onclick="go('profile')">← Back</button>`}
 <h2 class="c">${U.pfNew?"Create your profile":"Edit your profile"}</h2>
 <div class="card c">${photoHtml(f.photo,96)}<br>
-<input type="file" id="pfile" accept="image/*" style="display:none" onchange="photoPick(this)">
-<button class="o" style="margin-top:8px" onclick="$('#pfile').click()">${f.photo?"Change photo":"Add a photo"}</button>${f.photo?` <button class="o" onclick="U.pf.photo='';R()">Remove</button>`:""}
-<p class="demo">Your photo is saved only on this device. Choose a safe picture and avoid showing your school, address or other personal details.</p></div>
+<button class="o" style="margin-top:8px" onclick="openUpload('profile','setup')" aria-label="${f.photo?"Change your photo":"Add a photo to your profile"}">${f.photo?"Change photo":"Add a photo"}</button>${f.photo?` <button class="o" onclick="U.pf.photo='';R()">Remove</button>`:""}
+<p class="demo">Your photo is saved only on this device. Choose a safe picture and avoid showing your school, address or other personal details. Without a backend, uploads stay on that user's device only.</p></div>
 <div class="card">
 <label for="pu"><b>Username</b></label><input id="pu" maxlength="24" value="${esc(f.user)}" oninput="U.pf.user=this.value" placeholder="e.g. Amara_24">
 <b>Gender</b><div class="row" style="margin:6px 0"><button class="${f.gender=="Male"?"":"o"}" onclick="U.pf.gender='Male';R()">Male</button><button class="${f.gender=="Female"?"":"o"}" onclick="U.pf.gender='Female';R()">Female</button></div>
@@ -45,7 +27,7 @@ VIEWS.setup=()=>{const f=U.pf||(U.pf={user:S.user||"",gender:S.gender||"",dob:S.
 
 const pfTog=t=>{const l=U.pf.interests;U.err="";const i=l.indexOf(t);if(i>=0)l.splice(i,1);else if(l.length<5)l.push(t);else U.err="You can pick up to 5 interests.";R()};
 
-const pfSave=()=>{
+const pfSave=()=>{if(!needLogin("Please log in to save your profile."))return;
   const f=U.pf,u=(f.user||"").trim();let e="";
   if(u.length<3)e="Enter a username with at least 3 characters.";
   else if(!f.gender)e="Choose a gender.";
