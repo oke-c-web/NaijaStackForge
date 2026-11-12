@@ -71,8 +71,8 @@ button:not(.o):hover{filter:brightness(1.06)}
 .lp-top{display:flex;justify-content:space-between;align-items:center;padding:18px 0;gap:10px;flex-wrap:wrap}
 .lp-logo{font-weight:800;font-size:18px;display:flex;gap:8px;align-items:center}.lp-logo b{color:var(--lime)}
 .lp-links{display:flex;gap:14px;align-items:center}
-.lp-links a{color:#fff;font-size:14px;cursor:pointer;padding:6px}
-.lp-links button{padding:9px 14px;font-size:14px}
+.lp-links a{color:#fff;font-size:14px;cursor:pointer;padding:6px;min-height:44px;display:inline-flex;align-items:center}
+.lp-links button{padding:9px 14px;font-size:14px;min-height:44px;display:inline-flex;align-items:center}
 .lp-hero{background:radial-gradient(900px 420px at 80% 5%,#2fd171 0%,transparent 60%),linear-gradient(160deg,#0ca14b,#0a7d3c 60%,#066a31);padding-bottom:70px}
 .lp-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:34px;align-items:center;padding-top:40px}
 .eyebrow{font-size:11px;letter-spacing:1.6px;font-weight:800;color:#ffe9a8;text-transform:uppercase}
@@ -140,3 +140,47 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#7fb
 .pill{cursor:pointer}.pill.on{background:var(--m);color:#fff}
 .card label{display:block;margin-top:6px}
 .card .pill{color:#fff}
+
+/* ---- Landing hero photo, guest note, countdowns, upload, status labels ---- */
+.lp-hero{position:relative;overflow:hidden;isolation:isolate}
+.lp-hero-photo{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;z-index:0;opacity:0;transition:opacity .5s ease}
+.lp-hero-photo.on{opacity:1}
+.lp-hero-shade{position:absolute;inset:0;z-index:1;pointer-events:none;
+ background:linear-gradient(180deg,#072c6bd9 0%,#0a3a8ae6 55%,#072c6bf2 100%)}
+.lp-hero .wrap{position:relative;z-index:2}
+.lp-credit{position:absolute;left:20px;bottom:10px;z-index:3;font-size:11px;color:#ffffffb8;margin:0;max-width:80%}
+
+.lp-guest{margin-top:20px;max-width:460px}
+.lp-guest .lpg{background:transparent;color:#fff;border:1.5px solid #ffffff8c;border-radius:24px;padding:10px 18px;font-weight:700;font-size:14px}
+.lp-guest .lpg:hover{border-color:#fff}
+.lpg-list{margin:12px 0 0;padding-left:18px;font-size:13px;line-height:1.5;color:#e3ecff}
+.lpg-list li{margin:4px 0}
+
+.lp-counts{display:grid;grid-template-columns:1fr 1fr;gap:20px;width:100%;max-width:560px}
+.cnt .cnt-t{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;font-weight:800;color:#bcd4ff;margin-bottom:4px;text-align:center}
+.cnt .nums4{justify-content:center;flex-wrap:wrap}
+@media(max-width:700px){
+ .lp-counts{grid-template-columns:1fr;gap:16px;max-width:none}
+ .lp-credit{left:14px;bottom:8px}
+}
+
+.note{background:#fff;color:var(--ink);border-left:4px solid var(--m);border-radius:14px;padding:12px 14px;margin:10px 0;font-weight:600;font-size:14px}
+
+.cstatus{display:inline-block;font-size:10px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;
+ border-radius:9px;padding:2px 7px;background:#ffe9c9;color:#6a4400;vertical-align:middle}
+.cstatus.u{background:#e6eeff;color:#123a86}
+
+.up-steps{margin:0 0 14px;padding-left:20px;font-size:14px;line-height:1.6;color:var(--t)}
+.up-file{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.up-file:focus-visible + .full{outline:3px solid #7fb0ff;outline-offset:2px}
+.up-prev{margin:14px 0 6px;text-align:center}
+.up-prev img{max-width:100%;width:220px;height:220px;object-fit:cover;border-radius:18px;border:2px solid #e6eeff}
+.up-own{display:flex;gap:8px;align-items:flex-start;margin:10px 0;font-size:13px;line-height:1.45}
+.up-own input{width:auto;margin:2px 0 0;flex:none}
+button[disabled]{opacity:.55;cursor:not-allowed}
+
+/* Phones: iOS zooms the page when a field under 16px gets focus, so fields
+   get 16px here. Desktop keeps the tighter 15px. */
+@media(max-width:700px){
+ #app input,#app select,#app textarea{font-size:16px}
+}
