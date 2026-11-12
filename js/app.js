@@ -20,7 +20,7 @@ const keepUser=()=>{const u=$("#u");if(u)S.user=u.value};
 const keepDob=()=>{const d=$("#dob");if(d)U.dob=d.value};
 
 // ---- Login / navigation ----
-const cont=()=>{const u=$("#u").value.trim();if(u.length<3){U.err="Enter a username with at least 3 characters.";return R()}S.user=u.slice(0,24);sv();if(!(S.gender&&S.dob&&S.state))return openSetup(true);go("home")};
+const cont=()=>{const u=$("#u").value.trim();if(u.length<3){U.err="Enter a username with at least 3 characters.";return R()}S.user=u.slice(0,24);S.guest=false;sv();if(!(S.gender&&S.dob&&S.state))return openSetup(true);go("home")};
 const pick=n=>{S.state=n;sv();if(U.v=="select")go("home");else R()};
 const openChat=()=>{if(!S.peers){if(S.gender&&S.dob&&S.state&&age(S.dob)>=13){makePeers();sv();return go("chatlist")}U.gender=S.gender||"";U.dob=S.dob||"";return go("chatinfo")}go("chatlist")};
 const info=t=>{const s=S.state||"Lagos",txt=(STATE_INFO[s]||{})[t]||(t=="State Slogan"?`"${slog(s)}"`:`Demo content for ${s}. Add real ${t.toLowerCase()} details in js/data.js.`);openModal(`<h3>${t} · ${s}</h3><p>${txt}</p><button class="full" onclick="closeModal()">Close</button>`)};
@@ -51,6 +51,14 @@ const answer=i=>{if(U.ans!=null)return;const Q=getQs()[U.qi%getQs().length];U.an
 // ---- Profile ----
 const editP=()=>openModal(`<h3>Edit Profile</h3><input id="eu" value="${esc(S.user||"")}" placeholder="Username" aria-label="Username"><input id="eb" value="${esc(S.bio||"")}" placeholder="Short bio" aria-label="Bio"><button class="full" onclick="S.user=$('#eu').value.trim()||S.user;S.bio=$('#eb').value.slice(0,120);sv();closeModal()">Save changes</button>`);
 const changePic=()=>{S.pic=["🧑🏾","👩🏾","👨🏾","😎","🦁","🌴"][Math.random()*6|0];sv();R()};
+
+// ---- Guest rule: ONE shared check for every action button ----
+// Guests can look. Anything that plays, saves, posts, uploads, chats or joins goes to login.
+// To protect a new button, add its function name to this list.
+const GUEST_BLOCK=/\b(startQuiz|answerQ|nextQ|answer|giftJoin|giftDraw|giftSave|logKind|nyAdd|nySave|addEvent|addEventAsk|openChat|send|photoPick|openSetup|editP|changePic)\(|#pfile/;
+const needLogin=msg=>{if(!S.guest)return false;go("login");U.err=msg||"Please log in to do this. Guests can look around but not play, save, post, upload, chat or join.";R();return true};
+document.addEventListener("click",e=>{const el=e.target.closest("[onclick]");
+  if(el&&S.guest&&GUEST_BLOCK.test(el.getAttribute("onclick")||"")){e.stopImmediatePropagation();e.preventDefault();needLogin()}},true);
 
 // ---- Start ----
 U.v=S.user&&S.state?"home":"landing";

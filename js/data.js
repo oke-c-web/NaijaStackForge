@@ -69,3 +69,4 @@ const PEERS=[
 ["Kemi_15","F",15,"Drawing, anime and baking.",["Art","Food","Movies"]],
 ["Dayo_15","M",15,"Chess club and football.",["Gaming","Sports","Music"]]
 ];
+const SITE_HERO={image:"hero/landing-hero.jpg",alt:"",credit:"",licence:""};

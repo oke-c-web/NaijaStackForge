@@ -3,11 +3,11 @@ const VIEWS={};
 
 // 1. LOGIN
 VIEWS.login=()=>`<button class="o" onclick="go('landing')">← Home page</button>${brand()}<div class="card"><h2>Welcome to NaijaWeb</h2><p>Your Nigerian states. Your people. Your community.</p>
-<input id="u" placeholder="Username" aria-label="Username" value="${esc(S.user||"")}">
+<input id="u" placeholder="Username" aria-label="Username" value="${esc(S.guest?"":S.user||"")}">
 <div class="row"><input id="p" type="${U.pw?"text":"password"}" placeholder="Password" aria-label="Password" style="flex:1"><button class="o" aria-label="Show or hide password" onclick="U.pw=!U.pw;keepUser();R()">${U.pw?"🙈":"👁"}</button></div>
 <div class="err">${U.err}</div><button class="full" onclick="cont()">Continue</button>
 <p class="c" style="margin:8px">Don't have an account? <a href="#" onclick="cont();return false"><b>Sign Up</b></a></p>
-<p class="c">— or —</p><button class="o full" onclick="S.user='Guest'+(100+Math.random()*899|0);sv();go(S.state?'home':'welcome')">Continue as Guest</button>
+<p class="c">— or —</p><button class="o full" onclick="guestGo()">Continue as Guest</button>
 <p class="c"><a href="#" style="color:#789;font-size:12px" onclick="adminAsk();return false">Admin</a></p></div>
 <p class="demo c">Demo: there is no server. Accounts live only in this browser and passwords are never stored.</p>`;
 

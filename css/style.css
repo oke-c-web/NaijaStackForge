@@ -140,3 +140,16 @@ button:focus-visible,input:focus-visible,select:focus-visible{outline-color:#7fb
 .pill{cursor:pointer}.pill.on{background:var(--m);color:#fff}
 .card label{display:block;margin-top:6px}
 .card .pill{color:#fff}
+
+/* ---- 01 Landing additions ---- */
+.lp-hero{position:relative;overflow:hidden}
+.lp-hero .wrap{position:relative;z-index:1}
+.hero-bg{position:absolute;inset:0;z-index:0}
+.hero-bg img{width:100%;height:100%;object-fit:cover;display:block}
+.hero-ov{position:absolute;inset:0;background:linear-gradient(160deg,#072c6bd9,#0a3a8a99)}
+.hero-credit{position:absolute;right:12px;bottom:8px;font-size:11px;opacity:.85}
+.guestbox{margin-top:18px;max-width:480px;font-size:13px}
+.guestbox p{margin:6px 0 0;opacity:.9}
+.cds{display:flex;gap:32px;flex-wrap:wrap}
+.cdl{font-size:11px;letter-spacing:1.2px;text-transform:uppercase;opacity:.85;margin-bottom:6px}
+@media(max-width:800px){.cds{flex-direction:column;gap:16px}.nums4 b{font-size:28px}}
