@@ -1,8 +1,9 @@
 {
   "emailRequestDate": "2026-12-20",
+  "heroTint": 0.7,
   "hero": {
-    "image": "",
-    "alt": "",
+    "image": "hero/landing-hero.jpg",
+    "alt": "describe the photo in one sentence",
     "credit": "needs source",
     "licence": "needs source"
   }

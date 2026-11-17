@@ -12,9 +12,13 @@ const pic=(file,fb,size=44)=>`<span class="pic" style="--s:${size}px"><i>${fb}</
 const brand=()=>`<div class="c" style="margin:12px 0">${flag()}<h1 style="font-size:30px">Naija<b>StackForge</b></h1><p class="m">Explore • Celebrate • Connect</p><p class="gold">🎄 DECEMBER EDITION · 2026</p></div>`;
 const avatar=(g,size)=>pic(g=="Female"?"avatar-f.png":"avatar-m.png",g=="Female"?"👩🏾":"👨🏾",size);
 
+// Guests can look around. Anything that plays, saves, posts or chats sends them to the login page.
+const guestStop=()=>{if(!U.guest)return false;go("login");U.err="Log in or sign up to use this feature.";R();return true};
+const startGuest=()=>{U.guest=true;go("home")};
+const guestBar=()=>U.guest&&NAVVIEWS.includes(U.v)?`<div class="gbar"><span>👀 You're browsing as a guest. Log in to play, chat and join in.</span><button onclick="go('login')">Log in</button></div>`:"";
 const R=()=>{
   const a=$("#app");a.className=U.v=="admin"?"w":U.v=="landing"?"lp":"";
-  a.innerHTML=(VIEWS[U.v]||VIEWS.login)()+(U.modal?`<div class="mod"><div class="card" role="dialog">${U.modal}</div></div>`:"")+(NAVVIEWS.includes(U.v)?nav():"");
+  a.innerHTML=guestBar()+(VIEWS[U.v]||VIEWS.login)()+(U.modal?`<div class="mod"><div class="card" role="dialog">${U.modal}</div></div>`:"")+(NAVVIEWS.includes(U.v)?nav():"");
   if(typeof tick=="function")tick();
 };
 const go=v=>{U.v=v;U.menu=false;U.modal="";U.err="";R();scrollTo(0,0)};

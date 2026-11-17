@@ -81,3 +81,7 @@ const saveEmail=()=>{const v=$("#em").value.trim();
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v)||v.length>100)return $("#ee2").textContent="Enter a valid email address, for example name@example.com.";
   S.email=v;sv();afterEmail()};
 const skipEmail=()=>{U.emailSkip=true;afterEmail()};
+
+// ---- Safety net: guest helpers (used only if js/ui.js does not already define them) ----
+if(typeof guestStop==="undefined"){window.guestStop=()=>{if(!U.guest)return false;go("login");U.err="Log in or sign up to use this feature.";R();return true}}
+if(typeof startGuest==="undefined"){window.startGuest=()=>{U.guest=true;go("home")}}
