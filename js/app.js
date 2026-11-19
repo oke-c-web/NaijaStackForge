@@ -53,7 +53,7 @@ const changePic=()=>{S.pic=["🧑🏾","👩🏾","👨🏾","😎","🦁","🌴
 
 // ---- Start ----
 // Returning users go to Home, or to the email request when its date (content/site.json) has arrived
-U.v=S.user&&S.state?(emailDue()?"email":"home"):"landing";
+U.v=S.user&&S.state&&!S.out?(emailDue()?"email":"home"):"landing";
 R();
 setInterval(tick,1000);
 // Load site content in the background, then redraw the landing page (or ask for the email if it is due)

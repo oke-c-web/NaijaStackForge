@@ -25,7 +25,7 @@ const emailDue=()=>!!S.user&&!S.email&&!U.emailSkip&&today()>=emailDate();
 
 // ---- Where to go after logging in or signing up ----
 const afterEmail=()=>{if(!(S.gender&&S.dob&&S.state))return openSetup(true);go("home")};
-const afterAuth=()=>{if(emailDue())return go("email");afterEmail()};
+const afterAuth=()=>{S.out=false;sv();if(emailDue())return go("email");afterEmail()};
 
 // ---- LOG IN ----
 VIEWS.login=()=>`<button class="o" onclick="go('landing')">← Home page</button>${brand()}<div class="card"><h2>Log in</h2><p>Welcome back to NaijaStackForge.</p>
@@ -85,3 +85,11 @@ const skipEmail=()=>{U.emailSkip=true;afterEmail()};
 // ---- Safety net: guest helpers (used only if js/ui.js does not already define them) ----
 if(typeof guestStop==="undefined"){window.guestStop=()=>{if(!U.guest)return false;go("login");U.err="Log in or sign up to use this feature.";R();return true}}
 if(typeof startGuest==="undefined"){window.startGuest=()=>{U.guest=true;go("home")}}
+
+
+// ---- LOG OUT ----
+// There is no server session, so being logged out is remembered with S.out (saved on this device).
+const logoutAsk=()=>openModal(`<h3>Log out?</h3><p>Your account and points stay saved on this device. You will need your password to come back.</p><button class="full" onclick="doLogout()">Log out</button><button class="o full" onclick="closeModal()">Cancel</button>`);
+const doLogout=()=>{S.out=true;sv();U.guest=false;U.emailSkip=false;U.qz=null;U.err="";go("login")};
+const _profileBase=VIEWS.profile;
+VIEWS.profile=()=>_profileBase()+(U.guest?"":`<div class="card"><button class="o full" onclick="logoutAsk()">Log out</button></div>`);
