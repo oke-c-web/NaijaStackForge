@@ -10,10 +10,12 @@
 </head>
 <body>
 <div id="app"></div>
-<!-- Plain scripts (no modules). Order matters. The app opens from disk, but content/*.json files load only through serve.py or GitHub Pages. -->
+<!-- Plain scripts (no modules). Order matters. Supabase library is pinned to one exact version. -->
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.82.0/dist/umd/supabase.js"></script>
 <script src="js/data.js"></script>
 <script src="js/store.js"></script>
 <script src="js/content.js"></script>
+<script src="js/backend.js"></script>
 <script src="js/ui.js"></script>
 <script src="js/views.js"></script>
 <script src="js/admin.js"></script>

@@ -36,7 +36,7 @@ VIEWS.setup=()=>{const f=U.pf;return `${U.pfNew?brand():`<button class="o" oncli
 <div class="card">
 <label for="pu"><b>Username</b></label><input id="pu" maxlength="24" value="${esc(f.user)}" oninput="U.pf.user=this.value" placeholder="e.g. Amara_24">
 <b>Gender</b><div class="row" style="margin:6px 0"><button class="${f.gender=="Male"?"":"o"}" onclick="U.pf.gender='Male';R()">Male</button><button class="${f.gender=="Female"?"":"o"}" onclick="U.pf.gender='Female';R()">Female</button></div>
-<label for="pd"><b>Date of birth</b></label><input id="pd" type="date" value="${f.dob}" onchange="U.pf.dob=this.value">
+<label for="pd"><b>Date of birth</b></label><input id="pd" type="date" value="${f.dob}" onchange="U.pf.dob=this.value" ${S.uid?"disabled":""}>${S.uid?`<div class="demo" style="color:#456">Your date of birth is private and cannot be changed here.</div>`:""}
 <div class="demo" style="color:#456">You must be 13 or older. Chat partners see only your age.</div>
 <label for="ps"><b>Your state</b></label><select id="ps" onchange="U.pf.state=this.value"><option value="">Choose your state</option>${ST.map(s=>`<option ${f.state==s[0]?"selected":""}>${s[0]}</option>`).join("")}</select>
 <label for="pb"><b>Short bio</b></label><textarea id="pb" rows="3" maxlength="120" oninput="U.pf.bio=this.value" placeholder="Tell people about yourself">${esc(f.bio)}</textarea>
@@ -57,6 +57,6 @@ const pfSave=()=>{
   const rematch=S.peers&&(S.gender!=f.gender||S.dob!=f.dob);
   Object.assign(S,{user:u.slice(0,24),gender:f.gender,dob:f.dob,state:f.state,bio:(f.bio||"").trim().slice(0,120),interests:f.interests.slice(),photo:f.photo});
   if(rematch){makePeers();S.msgs={}}
-  sv();U.err="";
+  sv();U.err="";pushProfile();
   go(U.pfNew?"welcome":"profile");
 };

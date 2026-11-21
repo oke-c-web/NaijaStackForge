@@ -19,8 +19,8 @@ function getQs(){
 const keepUser=()=>{const u=$("#u");if(u)S.user=u.value};
 const keepDob=()=>{const d=$("#dob");if(d)U.dob=d.value};
 
-// ---- Navigation (log in, sign up and the email request now live in js/auth.js) ----
-const pick=n=>{S.state=n;sv();if(U.v=="select")go("home");else R()};
+// ---- Navigation (log in, sign up and passwords live in js/auth.js) ----
+const pick=n=>{S.state=n;sv();if(S.uid)pushProfile();if(U.v=="select")go("home");else R()};
 const openChat=()=>{if(guestStop())return;if(!S.peers){if(S.gender&&S.dob&&S.state&&age(S.dob)>=13){makePeers();sv();return go("chatlist")}U.gender=S.gender||"";U.dob=S.dob||"";return go("chatinfo")}go("chatlist")};
 const info=t=>{const s=S.state||"Lagos",txt=(STATE_INFO[s]||{})[t]||(t=="State Slogan"?`"${slog(s)}"`:`Demo content for ${s}. Add real ${t.toLowerCase()} details in js/data.js.`);openModal(`<h3>${t} · ${s}</h3><p>${txt}</p><button class="full" onclick="closeModal()">Close</button>`)};
 const adminAsk=()=>openModal(`<h3>Admin code</h3><input id="ac" type="password" placeholder="Enter code" aria-label="Admin code"><div class="err" id="ae"></div><button class="full" onclick="adminGo()">Open</button><button class="o full" onclick="closeModal()">Cancel</button>`);
@@ -52,9 +52,9 @@ const editP=()=>openModal(`<h3>Edit Profile</h3><input id="eu" value="${esc(S.us
 const changePic=()=>{S.pic=["🧑🏾","👩🏾","👨🏾","😎","🦁","🌴"][Math.random()*6|0];sv();R()};
 
 // ---- Start ----
-// Returning users go to Home, or to the email request when its date (content/site.json) has arrived
-U.v=S.user&&S.state&&!S.out?(emailDue()?"email":"home"):"landing";
+// Returning, signed-in users go straight to Home. authInit() then checks the real session.
+U.v=S.user&&S.state&&!S.out?"home":"landing";
 R();
 setInterval(tick,1000);
-// Load site content in the background, then redraw the landing page (or ask for the email if it is due)
-loadContent("content/site.json").then(d=>{if(!d)return;CONTENT.site=d;if(U.v=="landing")R();else if(!U.guest&&NAVVIEWS.includes(U.v)&&emailDue())go("email")});
+loadContent("content/site.json").then(d=>{if(!d)return;CONTENT.site=d;if(U.v=="landing")R()});
+authInit();
