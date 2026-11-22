@@ -146,8 +146,9 @@ ${z.ans!=null?`<p><b>${z.ans==q.c?"Correct!"+(z.pts?" +"+z.pts+" pts":""):"Not q
 };
 
 /* Community: chat + gift exchange + giving + new year */
-VIEWS.community=()=>`<div class="row">${["Chat","Gifts","Giving","New Year"].map(t=>`<button class="${U.ct==t?"":"o"}" onclick="U.ct='${t}';R()">${t}</button>`).join("")}</div>${commTab()}`;
+VIEWS.community=()=>`<div class="row">${["Chat","Feed","Gifts","Giving","New Year"].map(t=>`<button class="${U.ct==t?"":"o"}" onclick="U.ct='${t}';R()">${t}</button>`).join("")}</div>${commTab()}`;
 function commTab(){
+  if(U.ct=="Feed")return feedTab();
   if(U.ct=="Gifts")return giftsTab();
   if(U.ct=="Giving")return givingTab();
   if(U.ct=="New Year")return nyTab();
