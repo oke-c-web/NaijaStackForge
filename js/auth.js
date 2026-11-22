@@ -49,7 +49,7 @@ VIEWS.login=()=>`<button class="o" onclick="go('landing')">← Home page</button
 <p class="c" style="margin:8px"><a href="#" onclick="go('forgot');return false">Forgot your password?</a></p>
 <p class="c" style="margin:8px">New here? <a href="#" onclick="go('signup');return false"><b>Create an account</b></a></p>
 <p class="c">— or —</p><button class="o full" onclick="startGuest()">Continue as Guest (browse only)</button>
-<p class="c"><a href="#" style="color:#789;font-size:12px" onclick="adminAsk();return false">Admin</a></p></div>`;
+</div>`;
 
 const doLogin=async()=>{
   const E=t=>{const e=$("#le");if(e)e.textContent=t};
@@ -145,7 +145,7 @@ const doNewPw=async()=>{
 const logoutAsk=()=>openModal(`<h3>Log out?</h3><p>Your points stay saved on this device. You will need your email and password to come back.</p><button class="full" onclick="doLogout()">Log out</button><button class="o full" onclick="closeModal()">Cancel</button>`);
 const doLogout=async()=>{try{if(SB)await SB.auth.signOut()}catch(x){}if(typeof feedReset=="function")feedReset();S.out=true;sv();U.guest=false;U.qz=null;U.err="";go("login")};
 const _profileBase=VIEWS.profile;
-VIEWS.profile=()=>_profileBase()+(U.guest?"":`<div class="card"><button class="o full" onclick="logoutAsk()">Log out</button></div>`);
+VIEWS.profile=()=>_profileBase()+(U.guest?"":`<div class="card">${S.role=="admin"?`<button class="full" onclick="admOpen()">Admin</button>`:""}<button class="o full" onclick="logoutAsk()">Log out</button></div>`);
 
 // ---- START-UP CHECK: is there a real signed-in session? ----
 const authInit=async()=>{
