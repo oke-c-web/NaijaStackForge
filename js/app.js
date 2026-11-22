@@ -23,8 +23,6 @@ const keepDob=()=>{const d=$("#dob");if(d)U.dob=d.value};
 const pick=n=>{S.state=n;sv();if(S.uid)pushProfile();if(U.v=="select")go("home");else R()};
 const openChat=()=>{if(guestStop())return;if(!S.peers){if(S.gender&&S.dob&&S.state&&age(S.dob)>=13){makePeers();sv();return go("chatlist")}U.gender=S.gender||"";U.dob=S.dob||"";return go("chatinfo")}go("chatlist")};
 const info=t=>{const s=S.state||"Lagos",txt=(STATE_INFO[s]||{})[t]||(t=="State Slogan"?`"${slog(s)}"`:`Demo content for ${s}. Add real ${t.toLowerCase()} details in js/data.js.`);openModal(`<h3>${t} · ${s}</h3><p>${txt}</p><button class="full" onclick="closeModal()">Close</button>`)};
-const adminAsk=()=>openModal(`<h3>Admin code</h3><input id="ac" type="password" placeholder="Enter code" aria-label="Admin code"><div class="err" id="ae"></div><button class="full" onclick="adminGo()">Open</button><button class="o full" onclick="closeModal()">Cancel</button>`);
-const adminGo=()=>{if($("#ac").value==ADMIN_CODE)go("admin");else $("#ae").textContent="Wrong code."};
 
 // ---- Chat matching: opposite gender, similar age, minors only with minors ----
 const makePeers=()=>{
