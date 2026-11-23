@@ -152,7 +152,7 @@ function commTab(){
   if(U.ct=="Gifts")return giftsTab();
   if(U.ct=="Giving")return givingTab();
   if(U.ct=="New Year")return nyTab();
-  return `<div class="card dk c"><b>💬 One-to-one chat</b><p>Chat with 2 people only, matched by age and opposite gender. Never a group.</p><button onclick="openChat()">Open my chat spaces</button></div>
+  return `<div class="card dk c"><b>💬 One-to-one chat</b><p>Private one-to-one chat: 2 matched spaces, plus friends you add. Never a group.</p><button onclick="openChat()">Open my chat spaces</button></div>
 <div class="card"><b>🛡️ Safe &amp; Respectful</b><p>Be kind. Never share your address, phone number or bank details. You must be 13 or older to chat.</p></div>`;
 }
 const giftsTab=()=>{const g=S.gift||{},gt=g.giftee!=null?GIFTEES[g.giftee]:null;
