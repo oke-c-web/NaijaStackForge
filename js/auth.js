@@ -33,7 +33,7 @@ const loadMe=async u=>{
   if(off){await SB.auth.signOut();go("login");U.err="This account is not active. Please contact the NaijaStackForge team.";R();return false}
   if(S.uid&&S.uid!==u.id)resetLocal();
   Object.assign(S,{uid:u.id,email:u.email,user:x.username,gender:x.gender||"",state:x.state||"",curState:x.current_state||"",bio:x.bio||"",interests:x.interests||[],role:x.role,dob:d.data?d.data.dob:S.dob,out:false});
-  delete S.pwh;delete S.salt;sv();if(typeof feedReset=="function")feedReset();return true};
+  delete S.pwh;delete S.salt;sv();if(typeof feedReset=="function")feedReset();if(typeof chReset=="function")chReset();return true};
 
 // ---- Save profile edits online (called after profile edits and state changes) ----
 const pushProfile=async()=>{
@@ -143,7 +143,7 @@ const doNewPw=async()=>{
 
 // ---- LOG OUT ----
 const logoutAsk=()=>openModal(`<h3>Log out?</h3><p>Your points stay saved on this device. You will need your email and password to come back.</p><button class="full" onclick="doLogout()">Log out</button><button class="o full" onclick="closeModal()">Cancel</button>`);
-const doLogout=async()=>{try{if(SB)await SB.auth.signOut()}catch(x){}if(typeof feedReset=="function")feedReset();S.out=true;sv();U.guest=false;U.qz=null;U.err="";go("login")};
+const doLogout=async()=>{try{if(SB)await SB.auth.signOut()}catch(x){}if(typeof feedReset=="function")feedReset();if(typeof chReset=="function")chReset();S.out=true;sv();U.guest=false;U.qz=null;U.err="";go("login")};
 const _profileBase=VIEWS.profile;
 VIEWS.profile=()=>_profileBase()+(U.guest?"":`<div class="card">${S.role=="admin"?`<button class="full" onclick="admOpen()">Admin</button>`:""}<button class="o full" onclick="logoutAsk()">Log out</button></div>`);
 
