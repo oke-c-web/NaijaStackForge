@@ -18,17 +18,28 @@ const startGuest=()=>{U.guest=true;go("home")};
 const guestBar=()=>U.guest&&NAVVIEWS.includes(U.v)?`<div class="gbar"><span>👀 You're browsing as a guest. Log in to play, chat and join in.</span><button onclick="go('login')">Log in</button></div>`:"";
 const R=()=>{
   const a=$("#app");a.className=U.v=="admin"?"w":U.v=="landing"?"lp":"";
-  a.innerHTML=guestBar()+(VIEWS[U.v]||VIEWS.login)()+(U.modal?`<div class="mod"><div class="card" role="dialog">${U.modal}</div></div>`:"")+(NAVVIEWS.includes(U.v)?nav():"");
+  document.body.classList.toggle("ds",U.v!="landing");
+  a.innerHTML=guestBar()+(VIEWS[U.v]||VIEWS.login)()+(U.modal?`<div class="mod" onclick="if(event.target===this)closeModal()"><div class="card" role="dialog" aria-modal="true">${U.modal}</div></div>`:"")+(NAVVIEWS.includes(U.v)?nav():"");
   if(typeof tick=="function")tick();
+  uxEnhance();
 };
+// Keyboard and dialog behaviour (no change to what any button does)
+const uxEnhance=()=>{
+  document.querySelectorAll("#app [onclick]:not(button):not(a):not(input):not(select):not(textarea):not(.mod)").forEach(e=>{if(!e.hasAttribute("role"))e.setAttribute("role","button");if(!e.hasAttribute("tabindex"))e.tabIndex=0});
+  document.body.style.overflow=U.modal?"hidden":"";
+  if(U.modal){if(U._mh!==U.modal){U._mh=U.modal;const f=$(".mod input,.mod textarea,.mod select,.mod button");if(f)f.focus()}}else U._mh="";
+};
+document.addEventListener("keydown",e=>{
+  if(e.key=="Escape"&&U.modal){closeModal();return}
+  if((e.key=="Enter"||e.key==" ")&&e.target.matches&&e.target.matches('[role="button"][onclick]:not(button):not(a)')){e.preventDefault();e.target.click()}
+});
 const go=v=>{U.v=v;U.menu=false;U.modal="";U.err="";R();scrollTo(0,0)};
 const openModal=h=>{U.modal=h;R()};
 const closeModal=()=>{U.modal="";R()};
 const notice=t=>openModal(`<p>${t}</p><button class="full" onclick="closeModal()">OK</button>`);
 
 const NAVVIEWS=["home","events","states","statepage","games","quiz","community","chatlist","chat","profile"];
-const nav=()=>{const act={statepage:"states",quiz:"games",chatlist:"community",chat:"community"}[U.v]||U.v;return `<div class="nav">${[["home","🏠","Home"],["events","🎉","Events"],["states","🗺️","States"],["games","🎮","Games"],["community","💬","Community"],["profile","👤","Profile"]].map(x=>`<div class="${act==x[0]?"a":""}" onclick="go('${x[0]}')"><span>${x[1]}</span>${x[2]}</div>`).join("")}</div>`};
-
+const nav=()=>{const act={statepage:"states",quiz:"games",chatlist:"community",chat:"community"}[U.v]||U.v;return `<nav class="nav" aria-label="Main">${[["home","🏠","Home"],["events","🎉","Events"],["states","🗺️","States"],["games","🎮","Games"],["community","💬","Community"],["profile","👤","Profile"]].map(x=>`<button class="${act==x[0]?"a":""}"${act==x[0]?' aria-current="page"':""} onclick="go('${x[0]}')"><span>${x[1]}</span>${x[2]}</button>`).join("")}</nav>`};
 // State picker (used on Select Your State and Chat Info)
 const tiles=()=>ST.filter(s=>s[0].toLowerCase().includes(U.q.toLowerCase())).map(s=>`<div class="st ${S.state==s[0]?"on":""}" onclick="${U.v=="states"?"viewState":"pick"}('${s[0]}')">${flag(26)}<br><b>${s[0]}</b><br><small>${s[1]}</small></div>`).join("")||`<p>No state matches "${esc(U.q)}".</p>`;
 const grid=()=>`<input placeholder="🔍 Search states" aria-label="Search states" value="${esc(U.q)}" oninput="U.q=this.value;$('#gridbox').innerHTML=tiles()"><div class="grid" id="gridbox">${tiles()}</div>`;
