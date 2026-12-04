@@ -8,6 +8,23 @@ VIEWS.login=()=>`<button class="o" onclick="go('landing')">← Home page</button
 <div class="err">${U.err}</div><button class="full" onclick="cont()">Continue</button>
 <p class="c" style="margin:8px">Don't have an account? <a href="#" onclick="cont();return false"><b>Sign Up</b></a></p>
 <p class="c">— or —</p><button class="o full" onclick="S.user='Guest'+(100+Math.random()*899|0);sv();go(S.state?'home':'welcome')">Continue as Guest</button>
+<<<<<<< HEAD
+<p class="c"><a href="#" style="font-size:12px" onclick="adminAsk();return false">Admin</a></p></div>
+<p class="demo c">Demo: there is no server. Accounts live only in this browser and passwords are never stored.</p>`;
+
+// 2. WELCOME / ADVERTISING
+VIEWS.welcome=()=>{const nm=esc(S.user||"there"),cs=S.curState||S.state||"";
+const map={Food:"Food",Fashion:"Fashion",Music:"Music",Travel:"Travel",Giving:"Giving",History:"Traditions",Culture:"Traditions"};
+const picks=[...new Set((S.interests||[]).map(t=>map[t]).filter(Boolean))].slice(0,4);
+const picIc={Food:"food",Fashion:"fashion",Music:"music",Travel:"compass",Giving:"giving",Traditions:"landmark"};
+const playI=(S.interests||[]).some(t=>["Sports","Gaming","Movies","Books","Art","Dance","Tech","Photography"].includes(t));
+return `${brand()}<div class="card dk c"><h2>Welcome, ${nm}!</h2>
+<p class="m">${cs?`December in ${esc(cs)} — and across all 37 states — is ready for you.`:"December across all 37 states is ready for you."}</p>
+${picks.length?`<p class="demo">Picked from your interests:</p><div class="row crow">${picks.map(p=>`<span class="chip pill" onclick="decInfo('${p}')">${ic(picIc[p],16)} ${p}</span>`).join("")}</div>`:""}
+${playI&&!picks.length?`<p class="demo">Play the December games to earn points — your picks will appear here once you add interests in your profile.</p>`:""}
+${!picks.length&&!playI?`<p class="demo">Add your interests in your profile and we will pick December content for you.</p>`:""}
+<div class="row sp mt12"><button class="o" onclick="go('home')">Skip</button><button onclick="go(S.state?'home':'select')">${S.state?"Get Started":"Pick my state"}</button></div></div>`};
+=======
 <p class="c"><a href="#" style="color:#789;font-size:12px" onclick="adminAsk();return false">Admin</a></p></div>
 <p class="demo c">Demo: there is no server. Accounts live only in this browser and passwords are never stored.</p>`;
 
@@ -18,6 +35,7 @@ return `${brand()}<div class="card dk c"><h2>December Is Better Together</h2>
 <div class="row" style="justify-content:center;margin:12px 0">${ic.map((x,i)=>`<div class="chip" style="${U.slide==i?"outline:2px solid var(--m)":""}" onclick="U.slide=${i};R()">${x}<br>${caps[i]}</div>`).join("")}</div>
 <div>${[0,1,2,3].map(i=>`<span onclick="U.slide=${i};R()" style="cursor:pointer;color:${U.slide==i?"#12E3A4":"#fff6"}">●</span> `).join("")}</div>
 <div class="row sp" style="margin-top:12px"><button class="o" onclick="go(S.state?'home':'select')">Skip</button><button onclick="go(S.state?'home':'select')">Get Started</button></div></div>`};
+>>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 
 // 3. SELECT STATE
 VIEWS.select=()=>`${brand()}<h2 class="c">Select Your State</h2>${grid()}`;
@@ -45,9 +63,17 @@ ${U.ans!=null?`<p><b>${U.ans==Q.c?"Correct! +10 pts":"Not quite. The answer is "
 <div class="row" style="position:sticky;bottom:70px;background:var(--g);padding:6px 0"><button class="o" aria-label="Emoji" onclick="addEmoji()">😊</button><button class="o" aria-label="Attach" onclick="notice('Attachments are switched off in this demo.')">📎</button><input id="mi" style="flex:1;margin:0" placeholder="Type a message" aria-label="Message" onkeydown="if(event.key=='Enter')send()"><button aria-label="Send" onclick="send()">➤</button></div>`};
 
 // 8. PROFILE
+<<<<<<< HEAD
+VIEWS.profile=()=>{const a=age(S.dob);return `<input placeholder="Search states" aria-label="Search states" value="${esc(U.pq)}" oninput="U.pq=this.value;$('#sr').innerHTML=srch()"><div id="sr" class="row mt6">${srch()}</div>
+${S.gender&&S.dob&&S.state&&S.curState?"":`<div class="card"><b>Complete your profile</b><p>Add your photo, gender, date of birth, your state and where you live now so you can chat and join the gift exchange.</p><button class="full" onclick="openSetup(false)">Complete profile</button></div>`}<div class="card dk c">${mypic(80)}<h2>${esc(S.user||"Guest")}</h2><span class="m">● Online</span><p>${S.gender||"—"} · ${a||"—"} · ${S.state||"—"}</p><button onclick="openSetup(false)">Edit Profile</button>
+<div class="row stats"><div><b>${S.pts}</b><br><small>Total Points</small></div><div><b>#${Math.max(1,6-Math.floor(S.pts/200))}</b><br><small>Rank</small></div><div><b>${S.games}</b><br><small>Games Played</small></div></div></div>
+<div class="row">${["About","State","Activity"].map(t=>`<button class="${U.tab==t?"":"o"}" onclick="U.tab='${t}';R()">${t}</button>`).join("")}</div>
+<div class="card">${U.tab=="About"?`<p>Username: <b>${esc(S.user||"Guest")}</b></p><p>Gender: ${S.gender||"—"}</p><p>Date of Birth: ${S.dob||"—"}</p><p>Age: ${a||"—"}</p><p>State: ${S.state||"—"}</p><p>Living in: ${S.curState||"—"}</p><p>Bio: ${esc(S.bio||"Not added yet.")}</p><p>Interests: ${(S.interests||[]).length?(S.interests||[]).map(t=>`<span class="tag">${t}</span>`).join(" "):"Not added yet."}</p><input type="file" id="pfile" class="hide" accept="image/*" onchange="photoPick(this)"><button onclick="$('#pfile').click()">Change Picture</button>`:U.tab=="State"?`<p><b>${S.state||"—"}</b> · Capital ${cap(S.state)}</p><p>"${slog(S.state)}"</p><button onclick="go('select')">Change state</button>`:`<p>Points earned: ${S.pts}</p><p>Games played: ${S.games}</p><p>Chat spaces: 2</p><p>Daily streak: ${ic("flame",14)} ${S.streak||0}</p><p>Kind acts logged: ${(S.kind||[]).length}</p>`}</div>`};
+=======
 VIEWS.profile=()=>{const a=age(S.dob);return `<input placeholder="🔍 Search states" aria-label="Search states" value="${esc(U.pq)}" oninput="U.pq=this.value;$('#sr').innerHTML=srch()"><div id="sr" class="row" style="margin:6px 0">${srch()}</div>
 ${S.gender&&S.dob&&S.state?"":`<div class="card"><b>Complete your profile</b><p>Add your photo, gender, date of birth and state so you can chat and join the gift exchange.</p><button class="full" onclick="openSetup(false)">Complete profile</button></div>`}<div class="card dk c">${mypic(80)}<h2>${esc(S.user||"Guest")}</h2><span class="m">● Online</span><p>${S.gender||"—"} · ${a||"—"} · ${S.state||"—"}</p><button onclick="openSetup(false)">Edit Profile</button>
 <div class="row" style="justify-content:space-around;margin-top:12px"><div><b>${S.pts}</b><br><small>Total Points</small></div><div><b>#${Math.max(1,6-Math.floor(S.pts/200))}</b><br><small>Rank</small></div><div><b>${S.games}</b><br><small>Games Played</small></div></div></div>
 <div class="row">${["About","State","Activity"].map(t=>`<button class="${U.tab==t?"":"o"}" onclick="U.tab='${t}';R()">${t}</button>`).join("")}</div>
 <div class="card">${U.tab=="About"?`<p>Username: <b>${esc(S.user||"Guest")}</b></p><p>Gender: ${S.gender||"—"}</p><p>Date of Birth: ${S.dob||"—"}</p><p>Age: ${a||"—"}</p><p>State: ${S.state||"—"}</p><p>Bio: ${esc(S.bio||"Not added yet.")}</p><p>Interests: ${(S.interests||[]).length?(S.interests||[]).map(t=>`<span class="tag">${t}</span>`).join(" "):"Not added yet."}</p><input type="file" id="pfile" accept="image/*" style="display:none" onchange="photoPick(this)"><button onclick="$('#pfile').click()">Change Picture</button>`:U.tab=="State"?`<p><b>${S.state||"—"}</b> · Capital ${cap(S.state)}</p><p>"${slog(S.state)}"</p><button onclick="go('select')">Change state</button>`:`<p>Points earned: ${S.pts}</p><p>Games played: ${S.games}</p><p>Chat spaces: 2</p><p>Daily streak: ${S.streak||0} 🔥</p><p>Kind acts logged: ${(S.kind||[]).length}</p>`}</div>`};
+>>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 const srch=()=>U.pq?ST.filter(s=>s[0].toLowerCase().includes(U.pq.toLowerCase())).slice(0,8).map(s=>`<span class="chip" onclick="pick('${s[0]}')">${s[0]}</span>`).join("")||"<small>No match</small>":"";

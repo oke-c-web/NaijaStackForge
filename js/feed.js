@@ -114,6 +114,22 @@ const feedUnblock=async id=>{
 
 // ---- screens ----
 const feedComments=p=>{const l=FEED.cm[p.id];
+<<<<<<< HEAD
+  return `<div class="cmts">${!l?"<small>Loading…</small>":l.length?l.map(x=>`<p style="margin:6px 0"><b>${esc((x.author&&x.author.username)||"Member")}</b> <small>${ago(x.created_at)}</small><br>${esc(x.body)}<br>${x.author_id==S.uid?`<a href="#" class="lnk" onclick="feedDelAsk('comment','${x.id}','${p.id}');return false">Delete</a>`:`<a href="#" class="lnk" onclick="feedReportAsk('comment','${x.id}');return false">Report</a>`}</p>`).join(""):"<small>No comments yet.</small>"}
+<div class="row"><input id="fc-${p.id}" maxlength="200" placeholder="Write a comment" aria-label="Comment" value="${esc(FEED.cd[p.id]||"")}" oninput="FEED.cd['${p.id}']=this.value" onkeydown="if(event.key=='Enter')feedComment('${p.id}')" style="flex:1"><button onclick="feedComment('${p.id}')">Send</button></div></div>`};
+const feedCard=p=>{const mine=p.author_id==S.uid,on=FEED.liked[p.id];
+  return `<div class="card"><div class="row sp"><b>${esc((p.author&&p.author.username)||"Member")}</b><small>${esc(p.state||"")}${p.state?" · ":""}${ago(p.created_at)}</small></div>
+<p class="fbody">${esc(p.body)}</p>
+<div class="row"><button class="o" aria-label="Like" aria-pressed="${!!on}" onclick="feedLike('${p.id}')">${on?ic("heart",17,true):ic("heart",17)} ${fcnt(p,"likes")}</button><button class="o" aria-label="Comments" onclick="feedOpen('${p.id}')">${ic("comment",17)} ${fcnt(p,"comments")}</button>${mine?`<button class="o" onclick="feedDelAsk('post','${p.id}')">Delete</button>`:`<button class="o" onclick="feedReportAsk('post','${p.id}')">Report</button><button class="o" onclick="feedBlockAsk('${p.author_id}')">Block</button>`}</div>
+${FEED.open[p.id]?feedComments(p):""}</div>`};
+const feedTab=()=>{
+  if(U.guest||!S.uid||!SB)return `<div class="card c"><div class="bigic">${ic("chat",40)}</div><h3>Community feed</h3><p>Log in to read and share posts.</p><button class="full" onclick="go('login')">Log in or sign up</button></div>`;
+  if(!FEED.loaded&&!FEED.busy)feedLoad(true);
+  const f=FEED.filter;
+  return `<div class="card dk"><b>${ic("chat",18)} Community feed</b><p>Share with people in your age group. Be kind. Never share your address, phone number, email or bank details.</p></div>
+<div class="card"><label for="fp"><b>Share something</b></label><textarea id="fp" rows="3" maxlength="500" placeholder="What is on your mind?" aria-label="New post" oninput="FEED.draft=this.value;feedCount()">${esc(FEED.draft)}</textarea><div class="row sp"><small id="fcnt">${FEED.draft.length}/500</small><button onclick="feedPost()">Post</button></div></div>
+<div class="row" style="margin:6px 0">${[["All","All states"],["Mine","My state"]].map(x=>`<span class="chip" style="${f==x[0]?"outline:2px solid var(--m)":""}" onclick="feedFilter('${x[0]}')">${x[1]}</span>`).join("")}<span class="chip" onclick="feedFilter(FEED.filter)">${ic("refresh",15)} Refresh</span><span class="chip" onclick="feedBlocksOpen()">Blocked people</span></div>
+=======
   return `<div style="margin-top:10px;border-top:1px solid #dde;padding-top:8px">${!l?"<small>Loading…</small>":l.length?l.map(x=>`<p style="margin:6px 0"><b>${esc((x.author&&x.author.username)||"Member")}</b> <small>${ago(x.created_at)}</small><br>${esc(x.body)}<br>${x.author_id==S.uid?`<a href="#" style="font-size:12px" onclick="feedDelAsk('comment','${x.id}','${p.id}');return false">Delete</a>`:`<a href="#" style="font-size:12px" onclick="feedReportAsk('comment','${x.id}');return false">Report</a>`}</p>`).join(""):"<small>No comments yet.</small>"}
 <div class="row"><input id="fc-${p.id}" maxlength="200" placeholder="Write a comment" aria-label="Comment" value="${esc(FEED.cd[p.id]||"")}" oninput="FEED.cd['${p.id}']=this.value" onkeydown="if(event.key=='Enter')feedComment('${p.id}')" style="flex:1"><button onclick="feedComment('${p.id}')">Send</button></div></div>`};
 const feedCard=p=>{const mine=p.author_id==S.uid,on=FEED.liked[p.id];
@@ -128,6 +144,7 @@ const feedTab=()=>{
   return `<div class="card dk"><b>💬 Community feed</b><p>Share with people in your age group. Be kind. Never share your address, phone number, email or bank details.</p></div>
 <div class="card"><label for="fp"><b>Share something</b></label><textarea id="fp" rows="3" maxlength="500" placeholder="What is on your mind?" aria-label="New post" oninput="FEED.draft=this.value;feedCount()">${esc(FEED.draft)}</textarea><div class="row sp"><small id="fcnt">${FEED.draft.length}/500</small><button onclick="feedPost()">Post</button></div></div>
 <div class="row" style="margin:6px 0">${[["All","All states"],["Mine","My state"]].map(x=>`<span class="chip" style="${f==x[0]?"outline:2px solid var(--m)":""}" onclick="feedFilter('${x[0]}')">${x[1]}</span>`).join("")}<span class="chip" onclick="feedFilter(FEED.filter)">↻ Refresh</span><span class="chip" onclick="feedBlocksOpen()">Blocked people</span></div>
+>>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 ${FEED.err?`<div class="err" role="alert">${esc(FEED.err)}</div>`:""}
 ${FEED.posts.map(feedCard).join("")||(FEED.busy?`<p class="c">Loading…</p>`:`<p class="c">No posts yet. Be the first to share.</p>`)}
 ${FEED.more&&FEED.posts.length?`<button class="o full" onclick="feedLoad(false)">Load more</button>`:""}`};

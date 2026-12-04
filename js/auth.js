@@ -4,9 +4,15 @@ const PW_MIN=8,PW_MAX=64,MAIL_RE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 const ADMIN_NOTE="Administrators can review content on NaijaStackForge and can block or suspend accounts that break the community rules. They cannot see your password.";
 
 // ---- Password rules (checked live on the sign-up screen) ----
+<<<<<<< HEAD
+const pwRulesHtml=(p,c)=>[["At least "+PW_MIN+" characters",p.length>=PW_MIN],["Both passwords match",p.length>0&&p===c]].map(r=>`<p class="pwr ${r[1]?"ok":"no"}">${r[1]?"✓":"○"} ${r[0]}</p>`).join("");
+const pwLive=()=>{$("#pwr").innerHTML=pwRulesHtml($("#sp").value,$("#sc").value)};
+const pwShow=(...ids)=>ids.forEach(i=>{const e=$("#"+i);if(e){e.type=e.type=="password"?"text":"password";const r=e.closest(".row");if(r){const b=r.querySelector("button");if(b){const on=e.type=="text";b.innerHTML=ic(on?"eyeoff":"eye",18);b.setAttribute("aria-label",on?"Hide password":"Show password")}}}});
+=======
 const pwRulesHtml=(p,c)=>[["At least "+PW_MIN+" characters",p.length>=PW_MIN],["Both passwords match",p.length>0&&p===c]].map(r=>`<p style="margin:2px 0;font-size:13px;color:${r[1]?"#1553c4":"#51607f"}">${r[1]?"✓":"○"} ${r[0]}</p>`).join("");
 const pwLive=()=>{$("#pwr").innerHTML=pwRulesHtml($("#sp").value,$("#sc").value)};
 const pwShow=(...ids)=>ids.forEach(i=>{const e=$("#"+i);if(e)e.type=e.type=="password"?"text":"password"});
+>>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 
 // ---- Plain-English error messages ----
 const authMsg=e=>{const m=((e&&e.message)||"").toLowerCase();
@@ -23,7 +29,12 @@ const resetLocal=()=>{["pts","games","streak","last","msgs","peers","photo","gif
 
 // ---- Load my profile from the database into the app. Returns true when the person may continue. ----
 const loadMe=async u=>{
+<<<<<<< HEAD
+  let p=await SB.from("profiles").select("username,gender,state,current_state,bio,interests,role,status,suspended_until,pts").eq("id",u.id).single();
+  if(p.error&&/pts|column|schema/i.test(p.error.message||""))p=await SB.from("profiles").select("username,gender,state,current_state,bio,interests,role,status,suspended_until").eq("id",u.id).single();
+=======
   const p=await SB.from("profiles").select("username,gender,state,current_state,bio,interests,role,status,suspended_until").eq("id",u.id).single();
+>>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
   const d=await SB.from("private_info").select("dob").eq("id",u.id).single();
   if(p.error){
     if(p.error.code=="PGRST116"){await SB.auth.signOut();notice("Your profile could not be found. Please sign up again or contact the NaijaStackForge team.");return false}
@@ -33,7 +44,11 @@ const loadMe=async u=>{
   if(off){await SB.auth.signOut();go("login");U.err="This account is not active. Please contact the NaijaStackForge team.";R();return false}
   if(S.uid&&S.uid!==u.id)resetLocal();
   Object.assign(S,{uid:u.id,email:u.email,user:x.username,gender:x.gender||"",state:x.state||"",curState:x.current_state||"",bio:x.bio||"",interests:x.interests||[],role:x.role,dob:d.data?d.data.dob:S.dob,out:false});
+<<<<<<< HEAD
+  delete S.pwh;delete S.salt;S.pts=Math.max(S.pts||0,x.pts||0);sv();if(typeof feedReset=="function")feedReset();if(typeof chReset=="function")chReset();return true};
+=======
   delete S.pwh;delete S.salt;sv();if(typeof feedReset=="function")feedReset();if(typeof chReset=="function")chReset();return true};
+>>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 
 // ---- Save profile edits online (called after profile edits and state changes) ----
 const pushProfile=async()=>{
@@ -44,10 +59,17 @@ const pushProfile=async()=>{
 // ---- LOG IN ----
 VIEWS.login=()=>`<button class="o" onclick="go('landing')">← Home page</button>${brand()}<div class="card"><h2>Log in</h2><p>Welcome back to NaijaStackForge.</p>
 <label for="lm"><b>Email</b></label><input id="lm" type="email" maxlength="100" autocomplete="email" value="${esc(S.email||"")}">
+<<<<<<< HEAD
+<label for="lp"><b>Password</b></label><div class="row"><input id="lp" type="password" autocomplete="current-password" maxlength="${PW_MAX}" class="grow"><button class="o" aria-label="Show or hide password" onclick="pwShow('lp')">${ic("eye",18)}</button></div>
+<div class="err" id="le" role="alert">${U.err}</div><button class="full" onclick="doLogin()">Log in</button>
+<p class="c my8"><a href="#" onclick="go('forgot');return false">Forgot your password?</a></p>
+<p class="c my8">New here? <a href="#" onclick="go('signup');return false"><b>Create an account</b></a></p>
+=======
 <label for="lp"><b>Password</b></label><div class="row"><input id="lp" type="password" autocomplete="current-password" maxlength="${PW_MAX}" style="flex:1"><button class="o" aria-label="Show or hide password" onclick="pwShow('lp')">👁</button></div>
 <div class="err" id="le" role="alert">${U.err}</div><button class="full" onclick="doLogin()">Log in</button>
 <p class="c" style="margin:8px"><a href="#" onclick="go('forgot');return false">Forgot your password?</a></p>
 <p class="c" style="margin:8px">New here? <a href="#" onclick="go('signup');return false"><b>Create an account</b></a></p>
+>>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 <p class="c">— or —</p><button class="o full" onclick="startGuest()">Continue as Guest (browse only)</button>
 </div>`;
 
@@ -70,15 +92,25 @@ VIEWS.signup=()=>{const note=esc((CONTENT.site||{}).adminNotice||ADMIN_NOTE),opt
 return `<button class="o" onclick="go('login')">← Log in</button>${brand()}<div class="card"><h2>Create your account</h2>
 <label for="sm"><b>Email</b></label><input id="sm" type="email" maxlength="100" autocomplete="email">
 <label for="su"><b>Username</b></label><input id="su" maxlength="24" autocomplete="username" placeholder="e.g. Amara_24"><small>3 to 24 letters, numbers, _ . or -</small>
+<<<<<<< HEAD
+<label for="sp"><b>Password</b></label><div class="row"><input id="sp" type="password" autocomplete="new-password" maxlength="${PW_MAX}" class="grow" oninput="pwLive()"><button class="o" aria-label="Show or hide passwords" onclick="pwShow('sp','sc')">${ic("eye",18)}</button></div>
+=======
 <label for="sp"><b>Password</b></label><div class="row"><input id="sp" type="password" autocomplete="new-password" maxlength="${PW_MAX}" style="flex:1" oninput="pwLive()"><button class="o" aria-label="Show or hide passwords" onclick="pwShow('sp','sc')">👁</button></div>
+>>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 <label for="sc"><b>Confirm password</b></label><input id="sc" type="password" autocomplete="new-password" maxlength="${PW_MAX}" oninput="pwLive()">
 <div id="pwr" aria-live="polite">${pwRulesHtml("","")}</div>
 <label for="sd"><b>Date of birth</b></label><input id="sd" type="date"><small>You must be 13 or older. Your date of birth stays private.</small>
 <label for="sg"><b>Gender</b></label><select id="sg"><option value="">Choose…</option><option>Male</option><option>Female</option></select>
 <label for="ss"><b>Your state</b></label><select id="ss"><option value="">Choose your state</option>${opts}</select>
 <label for="sx"><b>Current state (where you live now)</b></label><select id="sx"><option value="">Choose your state</option>${opts}</select>
+<<<<<<< HEAD
+<label class="agree"><input type="checkbox" id="sag" ${U.agree?"checked":""} onchange="U.agree=this.checked"><span>I agree to the <a href="#" onclick="U.leg='signup';go('privacy');return false">Privacy Policy</a> and <a href="#" onclick="U.leg='signup';go('terms');return false">Terms of Service</a>, and I am 13 or older.</span></label>
+<div class="err" id="se" role="alert">${U.err}</div><button class="full" onclick="doSignup()">Create account</button>
+<div class="card dk mt10"><b>${ic("shield",16)} Administrator access</b><p>${note}</p></div></div>`};
+=======
 <div class="err" id="se" role="alert">${U.err}</div><button class="full" onclick="doSignup()">Create account</button>
 <div class="card dk" style="margin:10px 0 0"><b>🛡️ Administrator access</b><p>${note}</p></div></div>`};
+>>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 
 const doSignup=async()=>{
   const E=t=>{const e=$("#se");if(e)e.textContent=t};
@@ -95,6 +127,10 @@ const doSignup=async()=>{
   if(!g)return E("Choose a gender.");
   if(!st)return E("Choose your state.");
   if(!cs)return E("Choose your current state.");
+<<<<<<< HEAD
+  if(!U.agree)return E("Please tick the box to agree to the Privacy Policy and Terms of Service.");
+=======
+>>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
   if(U.busy)return;U.busy=true;E("Creating your account…");
   try{
     const r=await SB.auth.signUp({email:em,password:pw,options:{data:{username:un,gender:g,dob:dob,state:st,current_state:cs},emailRedirectTo:location.origin+location.pathname}});
@@ -124,7 +160,11 @@ const doForgot=async()=>{
   finally{U.busy=false}};
 
 VIEWS.newpw=()=>`${brand()}<div class="card"><h2>Choose a new password</h2>
+<<<<<<< HEAD
+<label for="np"><b>New password</b></label><div class="row"><input id="np" type="password" autocomplete="new-password" maxlength="${PW_MAX}" class="grow"><button class="o" aria-label="Show or hide passwords" onclick="pwShow('np','nc')">${ic("eye",18)}</button></div>
+=======
 <label for="np"><b>New password</b></label><div class="row"><input id="np" type="password" autocomplete="new-password" maxlength="${PW_MAX}" style="flex:1"><button class="o" aria-label="Show or hide passwords" onclick="pwShow('np','nc')">👁</button></div>
+>>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 <label for="nc"><b>Confirm new password</b></label><input id="nc" type="password" autocomplete="new-password" maxlength="${PW_MAX}">
 <div class="err" id="ne" role="alert"></div><button class="full" onclick="doNewPw()">Save new password</button></div>`;
 const doNewPw=async()=>{
