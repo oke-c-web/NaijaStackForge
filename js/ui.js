@@ -6,28 +6,17 @@ const slog=n=>SL[n]||"Pride of Naija";
 const age=d=>{if(!d)return 0;const b=new Date(d),t=new Date();let a=t.getFullYear()-b.getFullYear();if(t<new Date(t.getFullYear(),b.getMonth(),b.getDate()))a--;return a};
 const slug=n=>n.toLowerCase().replace(/[^a-z]+/g,"-");
 
-<<<<<<< HEAD
 const mono=n=>`<b class="stmono">${esc(((n||"").trim().charAt(0)||"?").toUpperCase())}</b>`;
 const flag=(w=44)=>`<svg width="${w}" height="${Math.round(w*.7)}" viewBox="0 0 30 21" role="img" aria-label="Nigerian flag"><rect width="30" height="21" rx="4" fill="#0a8a4f" stroke="#fff" stroke-opacity=".7"/><rect x="10" width="10" height="21" fill="#fff"/></svg>`;
 // Shows your image if the file exists in assets/images, otherwise the emoji.
 const pic=(file,fb,size=44)=>`<span class="pic" style="--s:${size}px"><i>${fb}</i><img src="assets/images/${file}" alt="" onerror="this.remove()"></span>`;
 const brand=()=>`<div class="c my12">${flag()}<h1 class="bigh1">Naija<b>StackForge</b></h1><p class="m">Explore • Celebrate • Connect</p><p class="gold">${ic("tree",14)} DECEMBER EDITION · 2026</p></div>`;
-=======
-const flag=(w=44)=>`<svg width="${w}" height="${Math.round(w*.7)}" viewBox="0 0 30 21" role="img" aria-label="Nigerian flag"><rect width="30" height="21" rx="4" fill="#0a8a4f" stroke="#fff" stroke-opacity=".7"/><rect x="10" width="10" height="21" fill="#fff"/></svg>`;
-// Shows your image if the file exists in assets/images, otherwise the emoji.
-const pic=(file,fb,size=44)=>`<span class="pic" style="--s:${size}px"><i>${fb}</i><img src="assets/images/${file}" alt="" onerror="this.remove()"></span>`;
-const brand=()=>`<div class="c" style="margin:12px 0">${flag()}<h1 style="font-size:30px">Naija<b>StackForge</b></h1><p class="m">Explore • Celebrate • Connect</p><p class="gold">🎄 DECEMBER EDITION · 2026</p></div>`;
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 const avatar=(g,size)=>pic(g=="Female"?"avatar-f.png":"avatar-m.png",g=="Female"?"👩🏾":"👨🏾",size);
 
 // Guests can look around. Anything that plays, saves, posts or chats sends them to the login page.
 const guestStop=()=>{if(!U.guest)return false;go("login");U.err="Log in or sign up to use this feature.";R();return true};
 const startGuest=()=>{U.guest=true;go("home")};
-<<<<<<< HEAD
 const guestBar=()=>U.guest&&NAVVIEWS.includes(U.v)?`<div class="gbar"><span>${ic("eye",15)} You're browsing as a guest. Log in to play, chat and join in.</span><button onclick="go('login')">Log in</button></div>`:"";
-=======
-const guestBar=()=>U.guest&&NAVVIEWS.includes(U.v)?`<div class="gbar"><span>👀 You're browsing as a guest. Log in to play, chat and join in.</span><button onclick="go('login')">Log in</button></div>`:"";
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 const R=()=>{
   const a=$("#app");a.className=U.v=="admin"?"w":U.v=="landing"?"lp":"";
   document.body.classList.toggle("ds",U.v!="landing");
@@ -51,7 +40,6 @@ const closeModal=()=>{U.modal="";R()};
 const notice=t=>openModal(`<p>${t}</p><button class="full" onclick="closeModal()">OK</button>`);
 
 const NAVVIEWS=["home","events","states","statepage","games","quiz","community","chatlist","chat","profile"];
-<<<<<<< HEAD
 /* ===== ICONS (Step 2): one consistent outline set, inline SVG, colored by surrounding text ===== */
 const IC={
 home:'<path d="M3.5 10.8 12 4l8.5 6.8"/><path d="M5.9 9.6V20c0 .4.3.7.7.7h10.8c.4 0 .7-.3.7-.7V9.6"/><path d="M9.8 20.7v-6h4.4v6"/>',
@@ -113,11 +101,3 @@ const board=()=>{
   if(S.uid&&!l.some(x=>x.username==(S.user||"")))rows.push(meChip);
   else if(!rows.length)rows.push(S.uid?meChip:`<span class="chip lbrow">Log in to earn your place on the board</span>`);
   return `<div class="lb"><b class="m">${ic("trophy",16)} Top Five Leaderboard</b><div class="row">${rows.join("")}</div>${l.length?"":`<small class="demo">${S.uid?"The board fills up as members play and earn points.":"Real ranking arrives with accounts — log in to join."}</small>`}</div>`};
-=======
-const nav=()=>{const act={statepage:"states",quiz:"games",chatlist:"community",chat:"community"}[U.v]||U.v;return `<nav class="nav" aria-label="Main">${[["home","🏠","Home"],["events","🎉","Events"],["states","🗺️","States"],["games","🎮","Games"],["community","💬","Community"],["profile","👤","Profile"]].map(x=>`<button class="${act==x[0]?"a":""}"${act==x[0]?' aria-current="page"':""} onclick="go('${x[0]}')"><span>${x[1]}</span>${x[2]}</button>`).join("")}</nav>`};
-// State picker (used on Select Your State and Chat Info)
-const tiles=()=>ST.filter(s=>s[0].toLowerCase().includes(U.q.toLowerCase())).map(s=>`<div class="st ${S.state==s[0]?"on":""}" onclick="${U.v=="states"?"viewState":"pick"}('${s[0]}')">${flag(26)}<br><b>${s[0]}</b><br><small>${s[1]}</small></div>`).join("")||`<p>No state matches "${esc(U.q)}".</p>`;
-const grid=()=>`<input placeholder="🔍 Search states" aria-label="Search states" value="${esc(U.q)}" oninput="U.q=this.value;$('#gridbox').innerHTML=tiles()"><div class="grid" id="gridbox">${tiles()}</div>`;
-
-const board=()=>{const b=[["Adaeze",980],["Ibrahim",910],["Kelechi",860],["Funke",790],[S.user||"You",S.pts,1]].sort((a,b)=>b[1]-a[1]);return `<div class="lb"><b class="m">🏆 Top Five Leaderboard</b><div class="row">${b.map((x,i)=>`<span class="chip">${["🥇","🥈","🥉","4","5"][i]} ${x[2]?mypic(22):pic("user.png","🙂",22)} ${esc(x[0])} · ${x[1]}</span>`).join("")}</div></div>`};
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a

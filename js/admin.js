@@ -11,11 +11,7 @@ const admT=t=>new Date(t).toLocaleString([],{day:"numeric",month:"short",hour:"2
 const admName=id=>{const u=(ADM.usr||[]).find(x=>x.id==id);if(u)return u.username;
   for(const r of ADM.rep||[]){const t=r.post||r.comment;if(t&&t.author_id==id&&t.author)return t.author.username}
   return "this user"};
-<<<<<<< HEAD
 const admTbl=(h,rows)=>`<div class="card xscroll"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>`;
-=======
-const admTbl=(h,rows)=>`<div class="card" style="overflow-x:auto"><table><tr>${h.map(x=>`<th>${x}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map(x=>`<td>${x}</td>`).join("")}</tr>`).join("")}</table></div>`;
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 
 // ---- load data for the current tab ----
 const admCount=async(t,f)=>{let q=SB.from(t).select("id",{count:"exact",head:true});if(f)q=f(q);const r=await q;return r.error?"?":r.count};
@@ -76,7 +72,6 @@ const admResetLink=async id=>{
 const admRep=r=>{const t=r.post||r.comment,k=r.post?"post":"comment";if(!t)return "";
   return `<div class="card"><div class="row sp"><b>${esc(r.reason)}</b><small>${admT(r.created_at)} · reported by ${esc((r.reporter&&r.reporter.username)||"?")}</small></div>
 ${r.details?`<p><i>${esc(r.details)}</i></p>`:""}
-<<<<<<< HEAD
 <div class="admquote"><small>${k} by <b>${esc((t.author&&t.author.username)||"?")}</b>${t.hidden?" · already hidden":""}</small><p>${esc(t.body)}</p></div>
 <div class="row"><button class="o" onclick="admHideAsk('${k}','${t.id}')">Hide ${k}</button><button class="o" onclick="admDismissAsk('${r.id}')">Dismiss report</button><button class="o" onclick="admStatusAsk('${t.author_id}')">Suspend or block author</button></div></div>`};
 const admUser=u=>`<div class="card"><div class="row sp"><b>${esc(u.username)}</b><span><span class="tag">${esc(u.role)}</span> <span class="tag">${esc(u.status)}</span></span></div>
@@ -87,18 +82,6 @@ const admBody=()=>{
     return ADM.ov?`<div class="nums">${ADM.ov.map((v,i)=>`<div class="card c m0"><b class="bignum">${v}</b><br><small>${l[i]}</small></div>`).join("")}</div>`:""}
   if(U.adm==1)return ADM.rep?(ADM.rep.map(admRep).join("")||`<p class="c">${ic("check",15)} No open reports.</p>`):"";
   if(U.adm==2)return `<div class="row"><input id="aq" placeholder="Search username or email" aria-label="Search people" value="${esc(ADM.q)}" onkeydown="if(event.key=='Enter')admSearch()" class="grow"><button onclick="admSearch()">Search</button></div>`+(ADM.usr?(ADM.usr.map(admUser).join("")||"<p>No one found.</p>"):"");
-=======
-<div style="background:#f2f6ff;border-radius:12px;padding:10px;margin:8px 0"><small>${k} by <b>${esc((t.author&&t.author.username)||"?")}</b>${t.hidden?" · already hidden":""}</small><p style="white-space:pre-wrap;margin:4px 0">${esc(t.body)}</p></div>
-<div class="row"><button class="o" onclick="admHideAsk('${k}','${t.id}')">Hide ${k}</button><button class="o" onclick="admDismissAsk('${r.id}')">Dismiss report</button><button class="o" onclick="admStatusAsk('${t.author_id}')">Suspend or block author</button></div></div>`};
-const admUser=u=>`<div class="card"><div class="row sp"><b>${esc(u.username)}</b><span><span class="tag">${esc(u.role)}</span> <span class="tag">${esc(u.status)}</span></span></div>
-<small>${esc(u.email)} · joined ${new Date(u.created_at).toLocaleDateString()} · ${u.posts} posts${u.suspended_until?` · suspended until ${new Date(u.suspended_until).toLocaleDateString()}`:""}</small>
-${u.id==S.uid?"<p><small>This is you.</small></p>":`<div class="row" style="margin-top:8px"><button class="o" onclick="admStatusAsk('${u.id}')">Status</button><button class="o" onclick="admResetLink('${u.id}')">Send reset link</button><button class="o" onclick="admRoleAsk('${u.id}')">${u.role=="admin"?"Remove admin":"Make admin"}</button><button class="o" onclick="admDeleteAsk('${u.id}')">Delete account</button></div>`}</div>`;
-const admBody=()=>{
-  if(U.adm==0){const l=["Users","Posts","Comments","Open reports","Blocked","Suspended"];
-    return ADM.ov?`<div class="nums">${ADM.ov.map((v,i)=>`<div class="card c" style="margin:0"><b style="font-size:22px">${v}</b><br><small>${l[i]}</small></div>`).join("")}</div>`:""}
-  if(U.adm==1)return ADM.rep?(ADM.rep.map(admRep).join("")||"<p>No open reports. 🎉</p>"):"";
-  if(U.adm==2)return `<div class="row"><input id="aq" placeholder="Search username or email" aria-label="Search people" value="${esc(ADM.q)}" onkeydown="if(event.key=='Enter')admSearch()" style="flex:1"><button onclick="admSearch()">Search</button></div>`+(ADM.usr?(ADM.usr.map(admUser).join("")||"<p>No one found.</p>"):"");
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
   return ADM.log?admTbl(["When","Admin","Action","Reason"],ADM.log.map(x=>[admT(x.created_at),esc((x.admin&&x.admin.username)||"?"),esc(x.action),esc(x.reason||"")])):""};
 VIEWS.admin=()=>{
   if(S.role!="admin")return `<div class="card c"><h2>Admins only</h2><p>This area is for NaijaStackForge administrators.</p><button class="full" onclick="go('home')">Back to Home</button></div>`;

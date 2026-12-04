@@ -26,11 +26,7 @@ const tick=()=>{
 const cdTile=(k,label)=>`<div class="cd"><b data-cd="${k}">${cdText(k)}</b><small>${label}</small></div>`;
 
 /* ---------- DATA (demo: edit freely) ---------- */
-<<<<<<< HEAD
 const DEC_CARDS=[["food","Taste of December","Food"],["fashion","December Fashion","Fashion"],["music","Music & Concerts","Music"],["events","Major Events","Events"],["landmark","Home & Traditions","Traditions"],["compass","Travel Guide","Travel"],["gift","Gift Ideas","Gift"],["giving","Season of Giving","Giving"],["sparkle","New Year","NewYear"]];
-=======
-const DEC_CARDS=[["🍲","Taste of December","Food"],["👘","December Fashion","Fashion"],["🎵","Music & Concerts","Music"],["🎉","Major Events","Events"],["🏘️","Home & Traditions","Traditions"],["🧭","Travel Guide","Travel"],["🎁","Gift Ideas","Gift"],["🤝","Season of Giving","Giving"],["🎆","New Year","NewYear"]];
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 
 // General text per zone. Replace or extend per state in STATE_DEC below.
 const ZD={
@@ -48,7 +44,6 @@ Lagos:{Music:"Lagos is the heart of 'Detty December', with concerts, beach parti
 };
 
 const EKINDS=["Concert","Carnival","Church","Party","Fashion","Giving","Community","Festival"];
-<<<<<<< HEAD
 /* ===== EVENTS — compiled 3 December 2026 from published announcements. NEVER invent entries.
    Sources: Lagos State Government December 2026 calendar (NewsclickNG, 28 Nov 2026),
    Notjustok "Detty December 2026" (6 Nov 2026), Detty & Co concert calendar (23 Nov 2026),
@@ -88,17 +83,6 @@ const EVENTS=[
 {t:"Seyi Vibez: Swaguu Live in Concert",d:"2026-12-29",s:"Lagos",k:"Concert",note:"Tafawa Balewa Square. Source: Lagos State December calendar."},
 {t:"Calabar Carnival: Street Party & Colour Runs",d:"2026-12-30",s:"Cross River",k:"Festival",note:"Closing night of the 21st edition. Source: Cross River State Carnival Commission.",v:"https://www.youtube.com/channel/UCyAq1eSLkqB3v3_jUz6_gjw"},
 {t:"Diaspora Fest 3.0",d:"2026-12-30",s:"Lagos",k:"Community",note:"Voda Beach Club — featuring Shoday. Source: Lagos State December calendar."},
-=======
-// Sample events. demo:true marks sample entries. Public holidays: confirm with official announcements.
-const EVENTS=[
-{t:"Calabar Carnival (check official dates)",d:"2026-12-01",s:"Cross River",k:"Carnival",note:"Runs through December."},
-{t:"Detty December concerts",d:"2026-12-20",s:"Lagos",k:"Concert",demo:1},
-{t:"Community carol night",d:"2026-12-18",s:"FCT",k:"Church",demo:1},
-{t:"Fashion showcase",d:"2026-12-22",s:"Enugu",k:"Fashion",demo:1},
-{t:"Share-a-meal giving day",d:"2026-12-24",s:"All states",k:"Giving",demo:1},
-{t:"Christmas Day",d:"2026-12-25",s:"All states",k:"Holiday"},
-{t:"Boxing Day",d:"2026-12-26",s:"All states",k:"Holiday"},
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 {t:"New Year's Eve countdown parties",d:"2026-12-31",s:"All states",k:"Party"},
 {t:"New Year's Day",d:"2027-01-01",s:"All states",k:"Holiday"}
 ];
@@ -135,7 +119,6 @@ function decText(s,k){
   if(k=="NewYear")return "Watch-night services, family dinners and fireworks are common. Write your 2027 goals in Community → New Year.";
   return (ZD[ZONE_OF[s]]||{})[k]||"Add real details in js/december.js.";
 }
-<<<<<<< HEAD
 const decInfo=k=>{const s=U.bs||S.state||"Lagos",c=DEC_CARDS.find(x=>x[2]==k);openModal(`<h3>${ic(c[0],18)} ${c[1]} · ${s}</h3><img class="decimg" src="assets/images/dec/${c[0]}.jpg" alt="Decorative illustration for ${c[1]}" onerror="this.remove()"><p>${decText(s,k)}</p><p class="demo">General guide for the ${ZONE_OF[s]} zone unless noted. Add state-specific detail in js/december.js.</p><button class="full" onclick="closeModal()">Close</button>`)};
 const viewState=n=>{U.bs=n;go("statepage")};
 const evCard=(e,i)=>`<div class="card"><div class="row sp"><b>${esc(e.t)}</b><span class="tag">${e.k}</span></div><small>${fmtD(e.d)} · ${esc(e.s)}${e.demo?" · sample":""}</small>${e.note?`<br><small>${e.note}</small>`:""}${e.own!=null?`<br><small class="demo">${ic("eye",13)} Added by a community member. Details have not been confirmed. Check before paying.</small>`:""}${e.v?`<br><a href="${e.v}" target="_blank" rel="noopener" class="lnk">Watch Carnival videos ↗</a>`:""}<br><a href="#" class="lnk" onclick="evIcs(${i});return false">Add to calendar</a>${e.own!=null?` · <a href="#" class="lnk" onclick="delEvent(${e.own});return false">Remove my event</a>`:""}</div>`;
@@ -147,17 +130,11 @@ const evIcs=i=>{const e=allEvents()[i];if(!e)return;const q=t=>String(t||"").rep
   const blob=new Blob([lines.join("\r\n")],{type:"text/calendar;charset=utf-8"});const url=URL.createObjectURL(blob);
   const a=document.createElement("a");a.href=url;a.download=e.d+"-"+String(e.t).slice(0,30).replace(/[^A-Za-z0-9]+/g,"-").replace(/^-+|-+$/g,"")+".ics";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),4000);
   notice(e.own!=null?"Calendar file downloaded (marked tentative — unconfirmed).":"Calendar file downloaded. Open it to add the event.")};
-=======
-const decInfo=k=>{const s=U.bs||S.state||"Lagos",c=DEC_CARDS.find(x=>x[2]==k);openModal(`<h3>${c[0]} ${c[1]} · ${s}</h3><p>${decText(s,k)}</p><p class="demo">General guide for the ${ZONE_OF[s]} zone unless noted. Add state-specific detail in js/december.js.</p><button class="full" onclick="closeModal()">Close</button>`)};
-const viewState=n=>{U.bs=n;go("statepage")};
-const evCard=e=>`<div class="card"><div class="row sp"><b>${esc(e.t)}</b><span class="tag">${e.k}</span></div><small>${fmtD(e.d)} · ${esc(e.s)}${e.demo?" · sample":""}</small>${e.note?`<br><small>${e.note}</small>`:""}${e.own!=null?`<br><a href="#" style="font-size:12px" onclick="delEvent(${e.own});return false">Remove my event</a>`:""}</div>`;
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 
 /* ---------- Screens ---------- */
 VIEWS.home=()=>{
   const ev=allEvents().filter(e=>e.d>=today()).slice(0,3),dn=S.daily&&S.daily.d==today();
   return `${board()}
-<<<<<<< HEAD
 <div class="card hero c home-hero">${flag(36)}<h1>Naija<b>StackForge</b></h1><small class="gold">${ic("sparkle",13)} DECEMBER EDITION · 2026</small>
 <h2>December Is Better Together.</h2>
 <div class="row jc">${cdTile("xmas","until Christmas")}${cdTile("ny","until New Year")}</div>
@@ -189,90 +166,42 @@ ${evCal()}
 <p class="demo">Events compiled on 3 December 2026 from published announcements: the Lagos State Government December calendar, Notjustok, Detty &amp; Co, concert organisers and the Cross River State Carnival Commission. Dates and line-ups can change — confirm with the organisers before you buy tickets or travel. Government may shift public holidays. Events you add are saved only in this browser.</p>`;
 
 VIEWS.states=()=>`<h2>${ic("map",22)} Explore December in Nigeria</h2><p class="demo">Tap a state to see its food, fashion, music, events, travel and traditions.</p>${grid()}`;
-=======
-<div class="card hero c">${flag(36)}<h1 style="font-size:24px">Naija<b>StackForge</b></h1><small class="gold">🎄 DECEMBER EDITION · 2026</small>
-<h2 style="margin:10px 0">December Is Better Together.</h2>
-<div class="row" style="justify-content:center">${cdTile("xmas","until Christmas")}${cdTile("ny","until New Year")}</div>
-<button style="margin-top:12px" onclick="go('states')">Explore December in Nigeria</button></div>
-<h3>Featured events</h3>${ev.map(evCard).join("")||"<p>No upcoming events. Add one in Events.</p>"}<button class="o full" onclick="go('events')">See all events</button>
-<div class="card"><b>🎯 Daily December Challenge</b><p>${dn?`Done today: ${S.daily.score}/5. Streak: ${S.streak||1} 🔥 Come back tomorrow for new questions.`:"Five new questions every day. Earn 10 points for each correct answer."}</p><button onclick="startQuiz('daily')">${dn?"Practice again":"Play now"}</button></div>
-<h3>${S.state||"Your state"} this December</h3>
-<div class="grid">${[["🍲","Taste","Food"],["👘","Fashion","Fashion"],["🧭","Travel","Travel"],["🎁","Gifts","Gift"],["🤝","Giving","Giving"],["🎆","New Year","NewYear"]].map(c=>`<div class="card c" style="margin:0;cursor:pointer" onclick="U.bs='';decInfo('${c[2]}')"><div style="font-size:26px">${c[0]}</div><small>${c[1]}</small></div>`).join("")}</div>
-<div class="row" style="margin-top:12px"><button class="o" onclick="U.ct='Gifts';go('community')">🎁 Gift exchange</button><button class="o" onclick="U.ct='New Year';go('community')">🎆 2027 goals</button></div>`;
-};
-
-VIEWS.events=()=>{
-  const l=allEvents().filter(e=>U.ef=="All"||e.k==U.ef);
-  return `<h2>🎉 December Events</h2>
-<div class="row" style="overflow-x:auto;flex-wrap:nowrap;padding:4px 0">${["All","Holiday",...EKINDS].map(k=>`<span class="chip" style="${U.ef==k?"outline:2px solid var(--m)":""}" onclick="U.ef='${k}';R()">${k}</span>`).join("")}</div>
-<button class="full" style="margin-top:8px" onclick="addEventAsk()">+ Add an event</button>
-${l.map(evCard).join("")||"<p>No events in this group yet.</p>"}
-<p class="demo">Sample events are marked. Dates for carnivals and concerts change each year, so confirm with the organisers. Government may shift public holidays, so check official announcements. Events you add are saved only in this browser.</p>`;
-};
-
-VIEWS.states=()=>`<h2>🗺️ Explore December in Nigeria</h2><p class="demo">Tap a state to see its food, fashion, music, events, travel and traditions.</p>${grid()}`;
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 
 VIEWS.statepage=()=>{
   const s=U.bs||S.state||"Lagos";
   return `<button class="o" onclick="go('states')">← All states</button>
-<<<<<<< HEAD
 <div class="card hero"><div class="row">${pic(`states/${slug(s)}.png`,mono(s),54)}<div><h2>${s}</h2><small>Capital: ${cap(s)} · ${ZONE_OF[s]}</small><br><i class="gold">"${slog(s)}"</i></div></div></div>
 ${s!=S.state?`<button class="o full" onclick="makeState('${s}')">Make ${s} my state</button>`:""}
 <h3 class="sec">December in ${s}</h3><div class="grid qk">${DEC_CARDS.map(c=>`<button class="qk-t" aria-label="${c[1]}" onclick="decInfo('${c[2]}')"><span class="qkth"><img src="assets/images/dec/${c[0]}.jpg" alt="" onerror="this.remove()">${ic(c[0],26)}</span><small>${c[1]}</small></button>`).join("")}</div>
 <p class="demo">Zone-level guides, not exhaustive — every state has more to tell.</p>
 <p class="demo mt8">${s=="Cross River"?`<a class="lnk" href="https://www.youtube.com/channel/UCyAq1eSLkqB3v3_jUz6_gjw" target="_blank" rel="noopener">Watch Calabar Carnival videos ↗</a>`:`<a class="lnk" href="https://www.youtube.com/channel/UCWyeJ5Hr9budyD8kyDkru6Q" target="_blank" rel="noopener">Watch Nigerian travel videos ↗</a>`}</p>`;
-=======
-<div class="card hero"><div class="row">${pic(`states/${slug(s)}.png`,"🛡️",54)}<div><h2>${s}</h2><small>Capital: ${cap(s)} · ${ZONE_OF[s]}</small><br><i class="gold">"${slog(s)}"</i></div></div></div>
-${s!=S.state?`<button class="o full" onclick="makeState('${s}')">Make ${s} my state</button>`:""}
-<h3>December in ${s}</h3><div class="grid">${DEC_CARDS.map(c=>`<div class="card c" style="margin:0;cursor:pointer" onclick="decInfo('${c[2]}')"><div style="font-size:26px">${c[0]}</div><small>${c[1]}</small></div>`).join("")}</div>
-<p class="demo">Zone-level guides, not exhaustive. Add real state details in js/december.js.</p>`;
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 };
 
 VIEWS.games=()=>{
   const dn=S.daily&&S.daily.d==today();
-<<<<<<< HEAD
   return `<h2>${ic("games",22)} December Games</h2><div class="card dk c"><b>${S.pts}</b> points · ${ic("flame",14)} <b>${S.streak||0}</b>-day streak · <b>${S.games}</b> games</div>
 <div class="card"><b>${ic("target",17)} Daily December Quiz</b><p>5 questions on Christmas, Nigerian culture and general knowledge. 10 points per correct answer, once a day.</p><p class="demo">${dn?"You already earned today's points. Replays are practice.":"New questions every day."}</p><button class="full" onclick="startQuiz('daily')">${dn?"Practice again":"Play daily quiz"}</button></div>
 <div class="card"><b>${ic("book",17)} ${S.state||"State"} Knowledge Quiz</b><p>30 questions about your state and Nigeria. 10 points per correct answer.</p><button class="full" onclick="startQuiz('state')">Play state quiz</button></div>
 <div class="card"><b>${ic("chat",17)} Play with a friend</b><p>Open a chat and tap State Game to play live while you talk.</p><button class="o full" onclick="U.ct='Chat';go('community')">Go to Community</button></div>`;
-=======
-  return `<h2>🎮 December Games</h2><div class="card dk c"><b>${S.pts}</b> points · 🔥 <b>${S.streak||0}</b>-day streak · <b>${S.games}</b> games</div>
-<div class="card"><b>🎯 Daily December Quiz</b><p>5 questions on Christmas, Nigerian culture and general knowledge. 10 points per correct answer, once a day.</p><p class="demo">${dn?"You already earned today's points. Replays are practice.":"New questions every day."}</p><button class="full" onclick="startQuiz('daily')">${dn?"Practice again":"Play daily quiz"}</button></div>
-<div class="card"><b>🧠 ${S.state||"State"} Knowledge Quiz</b><p>30 questions about your state and Nigeria. 10 points per correct answer.</p><button class="full" onclick="startQuiz('state')">Play state quiz</button></div>
-<div class="card"><b>💬 Play with a friend</b><p>Open a chat and tap State Game to play live while you talk.</p><button class="o full" onclick="U.ct='Chat';go('community')">Go to Community</button></div>`;
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 };
 
 VIEWS.quiz=()=>{
   const z=U.qz;if(!z)return VIEWS.games();
-<<<<<<< HEAD
   if(z.done)return `<div class="card c"><h2>${z.title}</h2><h1>${z.score}/${z.qs.length}</h1><p>${z.pts?`+${z.score*z.pts} points earned`:"Practice round: no points this time."}</p><p>${ic("flame",14)} Streak: ${S.streak||0}</p><button class="full" onclick="startQuiz('${z.kind}')">Play again</button><button class="o full" onclick="go('games')">Back to Games</button></div>`;
   const q=z.qs[z.i];
   return `<div class="row sp"><button class="o" onclick="go('games')">← Games</button><b>${z.i+1}/${z.qs.length}</b></div>
 <div class="prog"><i style="width:${Math.round(100*(z.i+(z.ans!=null?1:0))/z.qs.length)}%"></i></div>
-=======
-  if(z.done)return `<div class="card c"><h2>${z.title}</h2><h1>${z.score}/${z.qs.length}</h1><p>${z.pts?`+${z.score*z.pts} points earned`:"Practice round: no points this time."}</p><p>🔥 Streak: ${S.streak||0}</p><button class="full" onclick="startQuiz('${z.kind}')">Play again</button><button class="o full" onclick="go('games')">Back to Games</button></div>`;
-  const q=z.qs[z.i];
-  return `<div class="row sp"><button class="o" onclick="go('games')">← Games</button><b>${z.i+1}/${z.qs.length}</b></div>
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 <div class="card"><b>${z.title}</b><p><b>${q.q}</b></p>${q.o.map((x,i)=>`<button class="opt ${z.ans!=null?(i==q.c?"ok":i==z.ans?"bad":""):""}" onclick="answerQ(${i})">${"ABCD"[i]}. ${x}</button>`).join("")}
 ${z.ans!=null?`<p><b>${z.ans==q.c?"Correct!"+(z.pts?" +"+z.pts+" pts":""):"Not quite. The answer is "+q.o[q.c]+"."}</b></p><button onclick="nextQ()">${z.i+1<z.qs.length?"Next":"Finish"}</button>`:""}</div>`;
 };
 
 /* Community: chat + gift exchange + giving + new year */
-<<<<<<< HEAD
 VIEWS.community=()=>`<div class="row ctabs">${[["Chat","chat"],["Feed","list"],["Gifts","gift"],["Giving","giving"],["New Year","sparkle"]].map(t=>`<button class="${U.ct==t[0]?"":"o"}" onclick="U.ct='${t[0]}';R()">${ic(t[1],15)} ${t[0]}</button>`).join("")}</div>${commTab()}`;
-=======
-VIEWS.community=()=>`<div class="row">${["Chat","Feed","Gifts","Giving","New Year"].map(t=>`<button class="${U.ct==t?"":"o"}" onclick="U.ct='${t}';R()">${t}</button>`).join("")}</div>${commTab()}`;
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 function commTab(){
   if(U.ct=="Feed")return feedTab();
   if(U.ct=="Gifts")return giftsTab();
   if(U.ct=="Giving")return givingTab();
   if(U.ct=="New Year")return nyTab();
-<<<<<<< HEAD
   return `<div class="card dk c"><b>${ic("chat",18)} One-to-one chat</b><p>Private one-to-one chat: 2 matched spaces, plus friends you add. Never a group.</p><button onclick="openChat()">Open my chat spaces</button></div>
 <div class="card"><b>${ic("shield",17)} Safe &amp; Respectful</b><p>Be kind. Never share your address, phone number or bank details. You must be 13 or older to chat.</p></div>`;
 }
@@ -288,23 +217,6 @@ const nyTab=()=>{const n=S.ny||(S.ny={ach:[],goals:[],ref:""});
 <div class="card"><b>${ic("trophy",17)} My 2026 achievements</b>${n.ach.map((a,i)=>`<p><span class="good-ic">${ic("check",13)}</span> ${esc(a)} <a href="#" onclick="nyDel('ach',${i});return false">remove</a></p>`).join("")}<div class="row"><input id="na" maxlength="100" placeholder="Add an achievement" aria-label="Achievement" style="flex:1"><button onclick="nyAdd('ach')">Add</button></div></div>
 <div class="card"><b>${ic("target",17)} My 2027 goals</b>${n.goals.map((g,i)=>`<p><input type="checkbox" style="width:auto" aria-label="Done" ${g.done?"checked":""} onchange="nyTog(${i})"> ${esc(g.t)} <a href="#" onclick="nyDel('goals',${i});return false">remove</a></p>`).join("")}<div class="row"><input id="ng" maxlength="100" placeholder="Add a goal" aria-label="Goal" style="flex:1"><button onclick="nyAdd('goals')">Add</button></div></div>
 <div class="card"><b>${ic("pencil",17)} Reflection</b><textarea id="nr" rows="4" maxlength="500" placeholder="What did 2026 teach you?" aria-label="Reflection">${esc(n.ref)}</textarea><button class="full" onclick="nySave()">Save reflection</button></div>
-=======
-  return `<div class="card dk c"><b>💬 One-to-one chat</b><p>Private one-to-one chat: 2 matched spaces, plus friends you add. Never a group.</p><button onclick="openChat()">Open my chat spaces</button></div>
-<div class="card"><b>🛡️ Safe &amp; Respectful</b><p>Be kind. Never share your address, phone number or bank details. You must be 13 or older to chat.</p></div>`;
-}
-const giftsTab=()=>{const g=S.gift||{},gt=g.giftee!=null?GIFTEES[g.giftee]:null;
-  return `<div class="card dk"><b>🎁 Gift Exchange</b><p>Optional and friendly. Join, share a wish, then draw someone in your age group to surprise.</p><p class="demo">Never share your address, phone number or bank details here. Under-18s should agree any swap with a parent or guardian. Demo: real matching needs a backend, and the giftees below are sample profiles.</p></div>
-<div class="card">${!g.in?`<button class="full" onclick="giftJoin(1)">Join the gift exchange</button>`:`<b>You're in 🎉</b><input id="gw" maxlength="100" placeholder="Your wishlist (e.g. books, snacks)" aria-label="Wishlist" value="${esc(g.wish||"")}"><button class="full" onclick="giftSave()">Save wishlist</button>${gt?`<p>You're giving to <b>${gt[0]}</b>, who likes ${gt[1]}.</p>`:`<button class="full" onclick="giftDraw()">Draw my giftee</button>`}<button class="o full" onclick="giftJoin(0)">Leave the exchange</button>`}</div>`};
-const givingTab=()=>{const k=S.kind||[],n=k.filter(x=>x.d==today()).length;
-  return `<div class="card dk"><b>🤝 Season of Giving</b><p>Small acts add up. Ideas:</p>${KIND_IDEAS.map(i=>`<p>• ${i}</p>`).join("")}</div>
-<div class="card"><b>My kindness log</b><p class="demo">+5 points for up to 3 acts a day. Nothing is shared with anyone.</p><div class="row"><input id="kd" maxlength="100" placeholder="What kind thing did you do?" aria-label="Kind act" style="flex:1"><button onclick="logKind()">Add</button></div>
-<p>Total acts: <b>${k.length}</b> · Today: <b>${n}</b></p>${k.slice(-5).reverse().map(x=>`<p>💚 ${esc(x.t)} <small>${x.d}</small></p>`).join("")}</div>`};
-const nyTab=()=>{const n=S.ny||(S.ny={ach:[],goals:[],ref:""});
-  return `<div class="card hero c">${cdTile("ny","until 2027")}</div>
-<div class="card"><b>🏆 My 2026 achievements</b>${n.ach.map((a,i)=>`<p>✅ ${esc(a)} <a href="#" onclick="nyDel('ach',${i});return false">remove</a></p>`).join("")}<div class="row"><input id="na" maxlength="100" placeholder="Add an achievement" aria-label="Achievement" style="flex:1"><button onclick="nyAdd('ach')">Add</button></div></div>
-<div class="card"><b>🎯 My 2027 goals</b>${n.goals.map((g,i)=>`<p><input type="checkbox" style="width:auto" aria-label="Done" ${g.done?"checked":""} onchange="nyTog(${i})"> ${esc(g.t)} <a href="#" onclick="nyDel('goals',${i});return false">remove</a></p>`).join("")}<div class="row"><input id="ng" maxlength="100" placeholder="Add a goal" aria-label="Goal" style="flex:1"><button onclick="nyAdd('goals')">Add</button></div></div>
-<div class="card"><b>📝 Reflection</b><textarea id="nr" rows="4" maxlength="500" placeholder="What did 2026 teach you?" aria-label="Reflection">${esc(n.ref)}</textarea><button class="full" onclick="nySave()">Save reflection</button></div>
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 <p class="demo">Saved only in this browser.</p>`};
 
 /* ---------- Actions (guests are sent to the login page) ---------- */
@@ -314,11 +226,7 @@ const delEvent=i=>{if(guestStop())return;S.events.splice(i,1);sv();R()};
 
 const dailyQs=()=>{const r=rng([...today()].reduce((a,c)=>a+c.charCodeAt(0)*7,3));return shuf([...DEC_Q,...GENERIC.slice(0,12)],r).slice(0,5).map(x=>buildQ(x,r))};
 const startQuiz=k=>{if(guestStop())return;const first=!(S.daily&&S.daily.d==today());U.qz=k=="daily"?{kind:k,title:"Daily December Quiz",qs:dailyQs(),i:0,ans:null,score:0,pts:first?10:0,first}:{kind:k,title:`${S.state||"Lagos"} State Quiz`,qs:getQs().slice(),i:0,ans:null,score:0,pts:10};go("quiz")};
-<<<<<<< HEAD
 const answerQ=i=>{if(guestStop())return;const z=U.qz;if(z.ans!=null)return;z.ans=i;if(i==z.qs[z.i].c){z.score++;S.pts+=z.pts;sv();syncPts()}R()};
-=======
-const answerQ=i=>{if(guestStop())return;const z=U.qz;if(z.ans!=null)return;z.ans=i;if(i==z.qs[z.i].c){z.score++;S.pts+=z.pts;sv()}R()};
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 const nextQ=()=>{const z=U.qz;z.ans=null;z.i++;
   if(z.i>=z.qs.length){z.done=true;S.games++;
     if(z.kind=="daily"&&z.first){S.daily={d:today(),score:z.score};S.streak=S.last==yday()?(S.streak||0)+1:1;S.last=today()}
@@ -331,11 +239,7 @@ const giftDraw=()=>{if(guestStop())return;
   if(!S.dob)return openModal(`<p>Fill in your gender and date of birth in Chat Info first, so we can match you with your age group.</p><button class="full" onclick="closeModal();openChat()">Go to Chat Info</button>`);
   const minor=age(S.dob)<18,l=GIFTEES.map((x,i)=>[x,i]).filter(x=>(x[0][2]<18)==minor);
   S.gift.giftee=l[Math.random()*l.length|0][1];sv();R()};
-<<<<<<< HEAD
 const logKind=()=>{if(guestStop())return;const i=$("#kd"),t=i.value.trim();if(!t)return;S.kind=S.kind||[];const n=S.kind.filter(k=>k.d==today()).length;S.kind.push({t:t.slice(0,100),d:today()});if(n<3)S.pts+=5;sv();if(n<3)syncPts();R()};
-=======
-const logKind=()=>{if(guestStop())return;const i=$("#kd"),t=i.value.trim();if(!t)return;S.kind=S.kind||[];const n=S.kind.filter(k=>k.d==today()).length;S.kind.push({t:t.slice(0,100),d:today()});if(n<3)S.pts+=5;sv();R()};
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
 const nyAdd=k=>{if(guestStop())return;const v=$(k=="ach"?"#na":"#ng").value.trim();if(!v)return;const n=S.ny;if(k=="ach")n.ach.push(v.slice(0,100));else n.goals.push({t:v.slice(0,100),done:false});sv();R()};
 const nyDel=(k,i)=>{if(guestStop())return;S.ny[k].splice(i,1);sv();R()};
 const nyTog=i=>{if(guestStop())return;S.ny.goals[i].done=!S.ny.goals[i].done;sv()};

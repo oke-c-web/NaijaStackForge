@@ -3,11 +3,7 @@
   "heroTint": 0.7,
   "hero": {
     "image": "hero/landing-hero.jpg",
-<<<<<<< HEAD
     "alt": "Nigerian flag flying over a coastal city skyline at sunset, with palm trees, a lagoon ferry and a cable-stayed bridge.",
-=======
-    "alt": "describe the photo in one sentence",
->>>>>>> d17b07c6806f7466c239f468737e8ed82abf753a
     "credit": "needs source",
     "licence": "needs source"
   }
