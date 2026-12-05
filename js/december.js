@@ -133,17 +133,22 @@ const evIcs=i=>{const e=allEvents()[i];if(!e)return;const q=t=>String(t||"").rep
 
 /* ---------- Screens ---------- */
 VIEWS.home=()=>{
-  const ev=allEvents().filter(e=>e.d>=today()).slice(0,3),dn=S.daily&&S.daily.d==today();
+  const ev=allEvents().filter(e=>e.d>=today()).slice(0,3),dn=S.daily&&S.daily.d==today(),ht=U.homeTab||"Feed";
+  const panel=ht=="Feed"?feedPostComposer("feed"):ht=="Gifts"?giftsTab():ht=="Giving"?givingTab():nyTab();
   return `${board()}
 <div class="card hero c home-hero">${flag(36)}<h1>Naija<b>StackForge</b></h1><small class="gold">${ic("sparkle",13)} DECEMBER EDITION · 2026</small>
 <h2>December Is Better Together.</h2>
 <div class="row jc">${cdTile("xmas","until Christmas")}${cdTile("ny","until New Year")}</div>
 <button onclick="go('states')">Explore December in Nigeria</button></div>
+<h3 class="sec">Community</h3>
+<div class="row ctabs home-ctabs">${["Feed","Gifts","Giving","New Year"].map(t=>`<button class="${ht==t?"":"o"}" aria-pressed="${ht==t}" onclick="U.homeTab='${t}';R()">${ic(t=="Feed"?"chat":t=="Gifts"?"gift":t=="Giving"?"giving":"sparkle",15)} ${t}</button>`).join("")}</div>
+<div class="home-community">${panel}</div>
+${typeof chHomeSuggestions=="function"?chHomeSuggestions():""}
 <h3 class="sec">Featured events</h3>${ev.map(evCard).join("")||`<div class="card c empty"><span class="eic">${ic("events",26)}</span><b>No upcoming events yet</b><p class="demo">Be the first — add an event and it will show here.</p><button class="o full" onclick="go('events')">Open Events</button></div>`}<button class="o full" onclick="go('events')">See all events</button>
 <div class="card"><b>${ic("target",17)} Daily December Challenge</b><p>${dn?`Done today: ${S.daily.score}/5. Streak: ${S.streak||1} ${ic("flame",14)} Come back tomorrow for new questions.`:"Five new questions every day. Earn 10 points for each correct answer."}</p><button onclick="startQuiz('daily')">${dn?"Practice again":"Play now"}</button></div>
+${typeof feedHomeTimeline=="function"?feedHomeTimeline():""}
 <h3 class="sec">${S.state||"Your state"} this December</h3>
-<div class="grid qk">${[["food","Taste","Food"],["fashion","Fashion","Fashion"],["compass","Travel","Travel"],["gift","Gifts","Gift"],["giving","Giving","Giving"],["sparkle","New Year","NewYear"]].map(c=>`<button class="qk-t" aria-label="${c[1]}" onclick="U.bs='';decInfo('${c[2]}')"><span class="qkth"><img src="assets/images/dec/${c[0]}.jpg" alt="" onerror="this.remove()">${ic(c[0],26)}</span><small>${c[1]}</small></button>`).join("")}</div>
-<div class="row qa"><button class="o" onclick="U.ct='Gifts';go('community')">${ic("gift",16)} Gift exchange</button><button class="o" onclick="U.ct='New Year';go('community')">${ic("sparkle",16)} 2027 goals</button></div>`;
+<div class="grid qk">${[["food","Taste","Food"],["fashion","Fashion","Fashion"],["compass","Travel","Travel"]].map(c=>`<button class="qk-t" aria-label="${c[1]}" onclick="U.bs='';decInfo('${c[2]}')"><span class="qkth"><img src="assets/images/dec/${c[0]}.jpg" alt="" onerror="this.remove()">${ic(c[0],26)}</span><small>${c[1]}</small></button>`).join("")}</div>`;
 };
 
 const evList=()=>{const q=(U.esq||"").toLowerCase();
@@ -162,6 +167,7 @@ VIEWS.events=()=>`<h2>${ic("events",22)} December Events</h2>
 ${evCal()}
 <button class="full mt8" onclick="addEventAsk()">+ Add an event</button>
 <div id="evl">${evList()}</div>
+${typeof feedSectionBlock=="function"?feedSectionBlock("events"):""}
 <div class="card dk"><b>Feeling the vibe?</b><p class="demo">Opens YouTube in a new tab — official and tourism channels only:</p><div class="row mt6"><a class="chip pill" href="https://www.youtube.com/channel/UCyAq1eSLkqB3v3_jUz6_gjw" target="_blank" rel="noopener">Calabar Carnival (official)</a><a class="chip pill" href="https://www.youtube.com/channel/UCWyeJ5Hr9budyD8kyDkru6Q" target="_blank" rel="noopener">Tour Nigeria</a></div></div>
 <p class="demo">Events compiled on 3 December 2026 from published announcements: the Lagos State Government December calendar, Notjustok, Detty &amp; Co, concert organisers and the Cross River State Carnival Commission. Dates and line-ups can change — confirm with the organisers before you buy tickets or travel. Government may shift public holidays. Events you add are saved only in this browser.</p>`;
 
@@ -174,7 +180,8 @@ VIEWS.statepage=()=>{
 ${s!=S.state?`<button class="o full" onclick="makeState('${s}')">Make ${s} my state</button>`:""}
 <h3 class="sec">December in ${s}</h3><div class="grid qk">${DEC_CARDS.map(c=>`<button class="qk-t" aria-label="${c[1]}" onclick="decInfo('${c[2]}')"><span class="qkth"><img src="assets/images/dec/${c[0]}.jpg" alt="" onerror="this.remove()">${ic(c[0],26)}</span><small>${c[1]}</small></button>`).join("")}</div>
 <p class="demo">Zone-level guides, not exhaustive — every state has more to tell.</p>
-<p class="demo mt8">${s=="Cross River"?`<a class="lnk" href="https://www.youtube.com/channel/UCyAq1eSLkqB3v3_jUz6_gjw" target="_blank" rel="noopener">Watch Calabar Carnival videos ↗</a>`:`<a class="lnk" href="https://www.youtube.com/channel/UCWyeJ5Hr9budyD8kyDkru6Q" target="_blank" rel="noopener">Watch Nigerian travel videos ↗</a>`}</p>`;
+<p class="demo mt8">${s=="Cross River"?`<a class="lnk" href="https://www.youtube.com/channel/UCyAq1eSLkqB3v3_jUz6_gjw" target="_blank" rel="noopener">Watch Calabar Carnival videos ↗</a>`:`<a class="lnk" href="https://www.youtube.com/channel/UCWyeJ5Hr9budyD8kyDkru6Q" target="_blank" rel="noopener">Watch Nigerian travel videos ↗</a>`}</p>
+${typeof feedStateBlock=="function"?feedStateBlock(s):""}`;
 };
 
 VIEWS.games=()=>{
@@ -182,12 +189,13 @@ VIEWS.games=()=>{
   return `<h2>${ic("games",22)} December Games</h2><div class="card dk c"><b>${S.pts}</b> points · ${ic("flame",14)} <b>${S.streak||0}</b>-day streak · <b>${S.games}</b> games</div>
 <div class="card"><b>${ic("target",17)} Daily December Quiz</b><p>5 questions on Christmas, Nigerian culture and general knowledge. 10 points per correct answer, once a day.</p><p class="demo">${dn?"You already earned today's points. Replays are practice.":"New questions every day."}</p><button class="full" onclick="startQuiz('daily')">${dn?"Practice again":"Play daily quiz"}</button></div>
 <div class="card"><b>${ic("book",17)} ${S.state||"State"} Knowledge Quiz</b><p>30 questions about your state and Nigeria. 10 points per correct answer.</p><button class="full" onclick="startQuiz('state')">Play state quiz</button></div>
-<div class="card"><b>${ic("chat",17)} Play with a friend</b><p>Open a chat and tap State Game to play live while you talk.</p><button class="o full" onclick="U.ct='Chat';go('community')">Go to Community</button></div>`;
+<div class="card"><b>${ic("chat",17)} Play with a friend</b><p>Open a chat and tap State Game to play live while you talk.</p><button class="o full" onclick="go('community')">Go to Chat</button></div>
+<h3 class="sec">Top players</h3>${board()}`;
 };
 
 VIEWS.quiz=()=>{
   const z=U.qz;if(!z)return VIEWS.games();
-  if(z.done)return `<div class="card c"><h2>${z.title}</h2><h1>${z.score}/${z.qs.length}</h1><p>${z.pts?`+${z.score*z.pts} points earned`:"Practice round: no points this time."}</p><p>${ic("flame",14)} Streak: ${S.streak||0}</p><button class="full" onclick="startQuiz('${z.kind}')">Play again</button><button class="o full" onclick="go('games')">Back to Games</button></div>`;
+  if(z.done)return `<div class="card c"><h2>${z.title}</h2><h1>${z.score}/${z.qs.length}</h1><p>${z.pts?`+${z.score*z.pts} points earned`:"Practice round: no points this time."}</p><p>${ic("flame",14)} Streak: ${S.streak||0}</p><button class="full" onclick="startQuiz('${z.kind}')">Play again</button><button class="o full" onclick="go('games')">Back to Games</button></div><h3 class="sec">Top players</h3>${board()}`;
   const q=z.qs[z.i];
   return `<div class="row sp"><button class="o" onclick="go('games')">← Games</button><b>${z.i+1}/${z.qs.length}</b></div>
 <div class="prog"><i style="width:${Math.round(100*(z.i+(z.ans!=null?1:0))/z.qs.length)}%"></i></div>
@@ -196,28 +204,24 @@ ${z.ans!=null?`<p><b>${z.ans==q.c?"Correct!"+(z.pts?" +"+z.pts+" pts":""):"Not q
 };
 
 /* Community: chat + gift exchange + giving + new year */
-VIEWS.community=()=>`<div class="row ctabs">${[["Chat","chat"],["Feed","list"],["Gifts","gift"],["Giving","giving"],["New Year","sparkle"]].map(t=>`<button class="${U.ct==t[0]?"":"o"}" onclick="U.ct='${t[0]}';R()">${ic(t[1],15)} ${t[0]}</button>`).join("")}</div>${commTab()}`;
-function commTab(){
-  if(U.ct=="Feed")return feedTab();
-  if(U.ct=="Gifts")return giftsTab();
-  if(U.ct=="Giving")return givingTab();
-  if(U.ct=="New Year")return nyTab();
-  return `<div class="card dk c"><b>${ic("chat",18)} One-to-one chat</b><p>Private one-to-one chat: 2 matched spaces, plus friends you add. Never a group.</p><button onclick="openChat()">Open my chat spaces</button></div>
-<div class="card"><b>${ic("shield",17)} Safe &amp; Respectful</b><p>Be kind. Never share your address, phone number or bank details. You must be 13 or older to chat.</p></div>`;
-}
+VIEWS.community=()=>typeof VIEWS.chatlist=="function"?VIEWS.chatlist():`<div class="card c"><h2>Chat</h2><p>One-to-one chat and Find Friends are here.</p><button class="full" onclick="openChat()">Open Chat</button></div>`;
+function commTab(){return VIEWS.community()}
+const GIFT_WISH_PHOTO={file:null,preview:"",err:""};
+const giftWishPhotoPick=input=>{const f=input&&input.files&&input.files[0];if(!f)return;if(!["image/jpeg","image/png","image/webp"].includes(f.type)){GIFT_WISH_PHOTO.err="Choose a JPG, PNG, or WebP image.";input.value="";return R()}if(f.size>5*1024*1024){GIFT_WISH_PHOTO.err="Images must be 5 MB or smaller.";input.value="";return R()}if(GIFT_WISH_PHOTO.preview)URL.revokeObjectURL(GIFT_WISH_PHOTO.preview);GIFT_WISH_PHOTO.file=f;GIFT_WISH_PHOTO.preview=URL.createObjectURL(f);GIFT_WISH_PHOTO.err="";R()};
+const giftWishPhotoClear=()=>{if(GIFT_WISH_PHOTO.preview)URL.revokeObjectURL(GIFT_WISH_PHOTO.preview);Object.assign(GIFT_WISH_PHOTO,{file:null,preview:"",err:""});R()};
 const giftsTab=()=>{const g=S.gift||{},gt=g.giftee!=null?GIFTEES[g.giftee]:null;
-  return `<div class="card dk"><b>${ic("gift",17)} Gift Exchange</b><p>Optional and friendly. Join, share a wish, then draw someone in your age group to surprise.</p><p class="demo">Never share your address, phone number or bank details here. Under-18s should agree any swap with a parent or guardian. Demo: real matching needs a backend, and the giftees below are sample profiles.</p></div>
-<div class="card">${!g.in?`<button class="full" onclick="giftJoin(1)">Join the gift exchange</button>`:`<b>You're in ${ic("sparkle",14)}</b><input id="gw" maxlength="100" placeholder="Your wishlist (e.g. books, snacks)" aria-label="Wishlist" value="${esc(g.wish||"")}"><button class="full" onclick="giftSave()">Save wishlist</button>${gt?`<p>You're giving to <b>${gt[0]}</b>, who likes ${gt[1]}.</p>`:`<button class="full" onclick="giftDraw()">Draw my giftee</button>`}<button class="o full" onclick="giftJoin(0)">Leave the exchange</button>`}</div>`};
+  return `<div class="card dk"><b>${ic("gift",17)} Gift Exchange</b><p>Join the gift-exchange demo, post a wishlist, and your updates will appear in the community feed.</p><p class="demo">Your join, wishlist, and demo-draw updates are posted to the shared feed for eligible members. The draw still uses sample profiles; it does not match real members. Never share addresses, phone numbers, email addresses, or bank details.</p></div>
+<div class="card">${!g.in?`<button class="full" onclick="giftJoin(1)">Join & post</button>`:`<b>You're in ${ic("sparkle",14)}</b><input id="gw" maxlength="100" placeholder="Your wishlist (e.g. books, snacks)" aria-label="Wishlist text" value="${esc(g.wish||"")}"><label class="chip" for="gwphoto">Add wishlist photo</label><input id="gwphoto" class="hide" type="file" accept="image/jpeg,image/png,image/webp" aria-label="Choose wishlist photo" onchange="giftWishPhotoPick(this)">${GIFT_WISH_PHOTO.preview?`<div class="card dk"><img class="feed-media" src="${esc(GIFT_WISH_PHOTO.preview)}" alt="Wishlist photo preview"><button class="o" onclick="giftWishPhotoClear()">Remove photo</button></div>`:""}${GIFT_WISH_PHOTO.err?`<p class="err" role="alert">${esc(GIFT_WISH_PHOTO.err)}</p>`:""}<small class="demo">Your wishlist post includes both the text and photo. Add a JPG, PNG, or WebP image up to 5 MB; don't include your address or contact details.</small><button class="full" onclick="giftSave()">Post wishlist</button>${gt?`<p>You're giving to <b>${gt[0]}</b>, who likes ${gt[1]}.</p>`:`<button class="full" onclick="giftDraw()">Draw & post demo update</button>`}<button class="o full" onclick="giftJoin(0)">Leave & post update</button>`}</div>${typeof feedSectionBlock=="function"?feedSectionBlock("gifts"):""}`};
 const givingTab=()=>{const k=S.kind||[],n=k.filter(x=>x.d==today()).length;
   return `<div class="card dk"><b>${ic("giving",17)} Season of Giving</b><p>Small acts add up. Ideas:</p>${KIND_IDEAS.map(i=>`<p>• ${i}</p>`).join("")}</div>
-<div class="card"><b>My kindness log</b><p class="demo">+5 points for up to 3 acts a day. Nothing is shared with anyone.</p><div class="row"><input id="kd" maxlength="100" placeholder="What kind thing did you do?" aria-label="Kind act" style="flex:1"><button onclick="logKind()">Add</button></div>
-<p>Total acts: <b>${k.length}</b> · Today: <b>${n}</b></p>${k.slice(-5).reverse().map(x=>`<p><span class="good-ic">${ic("heart",13)}</span> ${esc(x.t)} <small>${x.d}</small></p>`).join("")}</div>`};
+<div class="card"><b>My kindness log</b><p class="demo">+5 points for up to 3 acts a day. Each act is automatically posted to the community feed and kept in your local log.</p><div class="row"><input id="kd" maxlength="100" placeholder="What kind thing did you do?" aria-label="Kind act" style="flex:1"><button onclick="logKind()">Post</button></div>
+<p>Total acts: <b>${k.length}</b> · Today: <b>${n}</b></p>${k.slice(-5).reverse().map(x=>`<p><span class="good-ic">${ic("heart",13)}</span> ${esc(x.t)} <small>${x.d}</small></p>`).join("")}</div>${typeof feedSectionBlock=="function"?feedSectionBlock("giving"):""}`};
 const nyTab=()=>{const n=S.ny||(S.ny={ach:[],goals:[],ref:""});
   return `<div class="card hero c">${cdTile("ny","until 2027")}</div>
-<div class="card"><b>${ic("trophy",17)} My 2026 achievements</b>${n.ach.map((a,i)=>`<p><span class="good-ic">${ic("check",13)}</span> ${esc(a)} <a href="#" onclick="nyDel('ach',${i});return false">remove</a></p>`).join("")}<div class="row"><input id="na" maxlength="100" placeholder="Add an achievement" aria-label="Achievement" style="flex:1"><button onclick="nyAdd('ach')">Add</button></div></div>
-<div class="card"><b>${ic("target",17)} My 2027 goals</b>${n.goals.map((g,i)=>`<p><input type="checkbox" style="width:auto" aria-label="Done" ${g.done?"checked":""} onchange="nyTog(${i})"> ${esc(g.t)} <a href="#" onclick="nyDel('goals',${i});return false">remove</a></p>`).join("")}<div class="row"><input id="ng" maxlength="100" placeholder="Add a goal" aria-label="Goal" style="flex:1"><button onclick="nyAdd('goals')">Add</button></div></div>
-<div class="card"><b>${ic("pencil",17)} Reflection</b><textarea id="nr" rows="4" maxlength="500" placeholder="What did 2026 teach you?" aria-label="Reflection">${esc(n.ref)}</textarea><button class="full" onclick="nySave()">Save reflection</button></div>
-<p class="demo">Saved only in this browser.</p>`};
+<div class="card"><b>${ic("trophy",17)} My 2026 achievements</b>${n.ach.map((a,i)=>`<p><span class="good-ic">${ic("check",13)}</span> ${esc(a)} <a href="#" onclick="nyDel('ach',${i});return false">remove</a></p>`).join("")}<div class="row"><input id="na" maxlength="100" placeholder="Add an achievement" aria-label="Achievement" style="flex:1"><button onclick="nyAdd('ach')">Post</button></div></div>
+<div class="card"><b>${ic("target",17)} My 2027 goals</b>${n.goals.map((g,i)=>`<p><input type="checkbox" style="width:auto" aria-label="Done" ${g.done?"checked":""} onchange="nyTog(${i})"> ${esc(g.t)} <a href="#" onclick="nyDel('goals',${i});return false">remove</a></p>`).join("")}<div class="row"><input id="ng" maxlength="100" placeholder="Add a goal" aria-label="Goal" style="flex:1"><button onclick="nyAdd('goals')">Post</button></div></div>
+<div class="card"><b>${ic("pencil",17)} Reflection</b><textarea id="nr" rows="4" maxlength="500" placeholder="What did 2026 teach you?" aria-label="Reflection">${esc(n.ref)}</textarea><button class="full" onclick="nySave()">Post reflection</button></div>
+<p class="demo">Achievements, goals, completion changes, removals, and reflections are automatically posted to the shared feed and also saved on this device.</p>${typeof feedSectionBlock=="function"?feedSectionBlock("new_year"):""}`};
 
 /* ---------- Actions (guests are sent to the login page) ---------- */
 const addEventAsk=()=>guestStop()||openModal(`<h3>Add an event</h3><input id="et" maxlength="60" placeholder="Event name" aria-label="Event name"><input id="ed" type="date" aria-label="Date"><select id="es" aria-label="State"><option>All states</option>${ST.map(s=>`<option>${s[0]}</option>`).join("")}</select><select id="ek" aria-label="Type">${EKINDS.map(k=>`<option>${k}</option>`).join("")}</select><div class="err" id="ee"></div><button class="full" onclick="addEvent()">Add event</button><button class="o full" onclick="closeModal()">Cancel</button>`);
@@ -233,17 +237,18 @@ const nextQ=()=>{const z=U.qz;z.ans=null;z.i++;
     sv()}
   R()};
 
-const giftJoin=v=>{if(guestStop())return;S.gift=S.gift||{};S.gift.in=!!v;if(!v)S.gift.giftee=null;sv();R()};
-const giftSave=()=>{if(guestStop())return;S.gift.wish=$("#gw").value.slice(0,100);sv();notice("Wishlist saved.")};
-const giftDraw=()=>{if(guestStop())return;
+const giftJoin=async v=>{if(guestStop())return;const ok=await feedQuickPost("gifts",v?"I joined the NaijaStackForge gift exchange.":"I left the NaijaStackForge gift exchange.");if(!ok)return;S.gift=S.gift||{};S.gift.in=!!v;if(!v)S.gift.giftee=null;sv();R()};
+const giftSave=async()=>{if(guestStop())return;const wish=$("#gw").value.trim().slice(0,100);if(!wish)return notice("Write your wishlist first.");if(!GIFT_WISH_PHOTO.file)return notice("Add a photo of your wishlist too.");if(!await feedQuickPost("gifts","My gift wishlist: "+wish,GIFT_WISH_PHOTO.file))return;S.gift.wish=wish;sv();if(GIFT_WISH_PHOTO.preview)URL.revokeObjectURL(GIFT_WISH_PHOTO.preview);Object.assign(GIFT_WISH_PHOTO,{file:null,preview:"",err:""});R();notice("Wishlist text and photo posted to the community feed.")};
+const giftDraw=async()=>{if(guestStop())return;
   if(!S.dob)return openModal(`<p>Fill in your gender and date of birth in Chat Info first, so we can match you with your age group.</p><button class="full" onclick="closeModal();openChat()">Go to Chat Info</button>`);
+  if(!await feedQuickPost("gifts","I tried the gift-exchange sample draw. This draw is a demo and does not match real members."))return;
   const minor=age(S.dob)<18,l=GIFTEES.map((x,i)=>[x,i]).filter(x=>(x[0][2]<18)==minor);
   S.gift.giftee=l[Math.random()*l.length|0][1];sv();R()};
-const logKind=()=>{if(guestStop())return;const i=$("#kd"),t=i.value.trim();if(!t)return;S.kind=S.kind||[];const n=S.kind.filter(k=>k.d==today()).length;S.kind.push({t:t.slice(0,100),d:today()});if(n<3)S.pts+=5;sv();if(n<3)syncPts();R()};
-const nyAdd=k=>{if(guestStop())return;const v=$(k=="ach"?"#na":"#ng").value.trim();if(!v)return;const n=S.ny;if(k=="ach")n.ach.push(v.slice(0,100));else n.goals.push({t:v.slice(0,100),done:false});sv();R()};
-const nyDel=(k,i)=>{if(guestStop())return;S.ny[k].splice(i,1);sv();R()};
-const nyTog=i=>{if(guestStop())return;S.ny.goals[i].done=!S.ny.goals[i].done;sv()};
-const nySave=()=>{if(guestStop())return;S.ny.ref=$("#nr").value.slice(0,500);sv();notice("Reflection saved.")};
+const logKind=async()=>{if(guestStop())return;const i=$("#kd"),t=i.value.trim();if(!t)return;if(!await feedQuickPost("giving",t.slice(0,100)))return;S.kind=S.kind||[];const n=S.kind.filter(k=>k.d==today()).length;S.kind.push({t:t.slice(0,100),d:today()});if(n<3)S.pts+=5;sv();if(n<3)syncPts();R()};
+const nyAdd=async k=>{if(guestStop())return;const v=$(k=="ach"?"#na":"#ng").value.trim().slice(0,100);if(!v)return;const n=S.ny,body=(k=="ach"?"My 2026 achievement: ":"My 2027 goal: ")+v;if(!await feedQuickPost("new_year",body))return;if(k=="ach")n.ach.push(v);else n.goals.push({t:v,done:false});sv();R()};
+const nyDel=async(k,i)=>{if(guestStop())return;const v=k=="ach"?S.ny.ach[i]:S.ny.goals[i].t;if(!await feedQuickPost("new_year","I removed this "+(k=="ach"?"achievement: ":"goal: ")+v))return;S.ny[k].splice(i,1);sv();R()};
+const nyTog=async i=>{if(guestStop())return;const g=S.ny.goals[i],done=!g.done;if(!await feedQuickPost("new_year",(done?"Completed":"Reopened")+" my 2027 goal: "+g.t))return;g.done=done;sv();R()};
+const nySave=async()=>{if(guestStop())return;const t=$("#nr").value.trim().slice(0,480);if(!t)return notice("Write a reflection first.");if(!await feedQuickPost("new_year","My reflection: "+t))return;S.ny.ref=t;sv();notice("Reflection posted to the community feed.")};
 
 // Make a state my own state (also saved online for signed-in users)
 const makeState=n=>{if(guestStop())return;S.state=n;sv();if(typeof pushProfile=="function")pushProfile();R()};

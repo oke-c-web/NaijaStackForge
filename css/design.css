@@ -248,3 +248,12 @@ body.ds{
 
 .ds a.chip{text-decoration:none;color:var(--on-dark)}
 .ds a.lnk:hover{text-decoration:underline}
+
+/* ---------- Community member photos (private Supabase Storage) ---------- */
+.ds .feed-media{display:block;width:100%;max-height:520px;object-fit:contain;background:#070b13;border-radius:12px;margin:10px 0}
+
+/* ---------- Home community switcher: Feed, Gifts, Giving, New Year ---------- */
+.ds .home-ctabs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:8px 0}
+.ds .home-ctabs button{width:100%;justify-content:center}
+.ds .home-community{margin-bottom:var(--s4)}
+.ds .avatar-link{display:inline-flex;align-items:center;text-decoration:none}

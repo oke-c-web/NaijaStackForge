@@ -1,8 +1,8 @@
 /* ===== PRIVATE CHAT: matched chats, friends and real-time messages (Supabase) =====
    Age groups, blocks, who may message whom and the matching date are all enforced by the database. */
-const CH={convs:[],fr:[],unread:{},msgs:{},cur:null,loaded:false,busy:false,err:"",tab:"Chats",res:null,q:"",draft:"",menu:false,matchAt:null,sub:null};
+const CH={convs:[],fr:[],unread:{},msgs:{},cur:null,loaded:false,busy:false,err:"",tab:"Chats",res:null,q:"",draft:"",menu:false,matchAt:null,sub:null,suggestions:[],suggestionsLoaded:false,suggestionsBusy:false,suggestionsErr:""};
 const chReset=()=>{try{if(CH.sub&&SB)SB.removeChannel(CH.sub)}catch(e){}
-  Object.assign(CH,{convs:[],fr:[],unread:{},msgs:{},cur:null,loaded:false,busy:false,err:"",tab:"Chats",res:null,q:"",draft:"",menu:false,sub:null})};
+  Object.assign(CH,{convs:[],fr:[],unread:{},msgs:{},cur:null,loaded:false,busy:false,err:"",tab:"Chats",res:null,q:"",draft:"",menu:false,sub:null,suggestions:[],suggestionsLoaded:false,suggestionsBusy:false,suggestionsErr:""})};
 
 // ---- helpers ----
 const chIdle=()=>!(document.activeElement&&document.activeElement.id=="mi");
@@ -10,7 +10,10 @@ const chName=o=>(o&&o.p&&o.p.username)||"Member";
 const chOther=c=>c.user_a==S.uid?{id:c.user_b,p:c.b}:{id:c.user_a,p:c.a};
 const chOid=f=>f.requester_id==S.uid?f.addressee_id:f.requester_id;
 const chWho=f=>(f.requester_id==S.uid?f.addressee:f.requester);
-const chTime=t=>new Date(t).toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"});
+const chExact=t=>{const d=new Date(t);return Number.isFinite(d.getTime())?d.toLocaleString([],{dateStyle:"medium",timeStyle:"short"}):"Time unavailable"};
+const chAgo=t=>{const d=new Date(t);if(!Number.isFinite(d.getTime()))return "time unavailable";const s=Math.max(0,(Date.now()-d)/1000);return s<60?"just now":s<3600?Math.floor(s/60)+" min ago":s<86400?Math.floor(s/3600)+" h ago":d.toLocaleDateString([],{day:"numeric",month:"short"})};
+const chWhen=t=>{const d=new Date(t);if(!Number.isFinite(d.getTime()))return "time unavailable";const iso=d.toISOString(),exact=chExact(iso);return `<time datetime="${iso}" title="${esc(exact)}" aria-label="${esc(exact)}">${esc(chAgo(iso))}</time>`};
+const chTime=t=>{const d=new Date(t);if(!Number.isFinite(d.getTime()))return "";const iso=d.toISOString(),exact=chExact(iso);return `<time datetime="${iso}" title="${esc(exact)}" aria-label="${esc(exact)}">${esc(d.toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"}))}</time>`};
 const chMsg=e=>{const m=(e&&e.message)||"";
   if(/matching has not opened|already have 2|add your gender|cannot add|already friends|only add people|friend limit|request not found|not available|slow down|bad conversation|log in again/i.test(m))return m;
   if(/row-level security|permission denied/i.test(m)||(e&&e.code=="42501"))return "You can't do that right now. The chat may be closed, or an account may be restricted.";
@@ -37,7 +40,18 @@ const chLoad=async()=>{
     CH.err="";chSubscribe();
   }catch(e){CH.err=chMsg(e)}
   CH.loaded=true;CH.busy=false;
-  if(U.v=="chatlist"||(U.v=="chat"&&chIdle()))R()};
+  if(U.v=="chatlist"||U.v=="community"||(U.v=="chat"&&chIdle()))R()};
+
+// ---- People You May Know: server filters age group, blocks and existing friendships ----
+const chSuggestionsLoad=async(force=false)=>{
+  if(!SB||!S.uid||CH.suggestionsBusy||(!force&&CH.suggestionsLoaded))return;
+  CH.suggestionsBusy=true;CH.suggestionsErr="";
+  const r=await SB.rpc("people_you_may_know",{result_limit:20});
+  CH.suggestionsBusy=false;CH.suggestionsLoaded=true;
+  if(r.error){CH.suggestionsErr=chMsg(r.error);CH.suggestions=[]}else{CH.suggestions=Array.isArray(r.data)?r.data:[];CH.suggestionsErr=""}
+  if(U.v=="home"||U.v=="community"||U.v=="chatlist")R()};
+const chSuggestRow=x=>`<div class="row sp" style="padding:8px 0;border-top:1px solid rgba(255,255,255,.14)"><span class="row">${photoHtml(x.avatar_path,40)}<span><b>${esc(x.username)}</b><br><small>${esc(x.state||"State not added")} · joined ${chWhen(x.created_at)}</small></span></span><span class="row"><button class="o" onclick="feedMemberOpen('${x.id}')">Profile</button><button onclick="chAdd('${x.id}')">Add Friend</button></span></div>`;
+const chHomeSuggestions=()=>{if(U.guest||!S.uid||!SB)return `<div class="card c"><b>People You May Know</b><p>Log in to discover members in your age group.</p></div>`;if(!CH.suggestionsLoaded&&!CH.suggestionsBusy)chSuggestionsLoad();return `<div class="card"><b>${ic("users",17)} People You May Know</b><p class="demo">Recent members in your age group who are not already your friends or pending requests.</p>${CH.suggestionsErr?`<p class="err" role="alert">${esc(CH.suggestionsErr)}</p>`:""}${CH.suggestionsBusy?`<p class="demo">Loading people…</p>`:CH.suggestions.map(chSuggestRow).join("")||`<p class="demo">No suggestions right now.</p>`}</div>`};
 
 // ---- real-time: new messages and read marks arrive without refreshing ----
 const chSubscribe=()=>{
@@ -107,7 +121,7 @@ const chFind=async()=>{
 const chAdd=async id=>{
   const r=await SB.rpc("friend_request",{target:id});
   if(r.error)return notice(chMsg(r.error));
-  CH.res=(CH.res||[]).filter(x=>x.id!=id);CH.loaded=false;notice("Friend request sent.")};
+  CH.res=(CH.res||[]).filter(x=>x.id!=id);CH.suggestions=(CH.suggestions||[]).filter(x=>x.id!=id);CH.loaded=false;notice("Friend request sent. They can accept it in Chat → Find Friends.");chSuggestionsLoad(true)};
 const chRespond=async(id,ok)=>{
   const r=await SB.rpc("friend_respond",{friendship:id,accept:ok});
   if(r.error)return notice(chMsg(r.error));
@@ -161,31 +175,33 @@ ${CH.err?`<div class="err" id="cerr" role="alert">${esc(CH.err)}</div>`:""}
 <div class="row msgbar"><input id="mi" maxlength="1000" placeholder="Type a message" aria-label="Message" value="${esc(CH.draft)}" oninput="CH.draft=this.value" onkeydown="if(event.key=='Enter')chSend()"><button aria-label="Send" onclick="chSend()">${ic("send",18)}</button></div>`};
 
 const chRow=c=>{const o=chOther(c),u=CH.unread[c.id]||0;
-  return `<div class="row sp" style="padding:8px 0;border-top:1px solid rgba(255,255,255,.14)"><div><b>${esc(chName(o))}</b>${u?` <span class="tag" style="background:#d62839;color:#fff">${u} new</span>`:""}<br><small>${esc(c.last_body||"No messages yet")}</small></div><button onclick="chOpen('${c.id}')">Open</button></div>`};
+  return `<div class="row sp" style="padding:8px 0;border-top:1px solid rgba(255,255,255,.14)"><div><b>${esc(chName(o))}</b>${u?` <span class="tag" style="background:#d62839;color:#fff">${u} new</span>`:""}<br><small>${esc(c.last_body||"No messages yet")}</small>${c.last_message_at?`<br><small>${chWhen(c.last_message_at)}</small>`:""}</div><button onclick="chOpen('${c.id}')">Open</button></div>`};
 const chMatchBox=()=>{
   const mc=CH.convs.filter(c=>c.kind=="matched"),open=!CH.matchAt||Date.now()>=CH.matchAt;
   return `<div class="card"><b>${ic("giving",17)} Matched chats (${mc.length}/2)</b><p class="demo">You are matched with someone of the opposite gender in your age group.</p>${mc.map(chRow).join("")}${mc.length<2?(open?`<button class="full" onclick="chMatch()">Find me a match</button>`:`<div class="card dk c" style="margin:6px 0"><b>Matching opens in ${chDays()} day${chDays()==1?"":"s"}</b><br><small>It opens on ${CH.matchAt.toLocaleDateString(undefined,{day:"numeric",month:"long",year:"numeric"})}. Friends chat is open now.</small></div>`):""}</div>`};
 const chFriends=()=>{
   const me=S.uid,inc=CH.fr.filter(f=>f.status=="pending"&&f.addressee_id==me),out=CH.fr.filter(f=>f.status=="pending"&&f.requester_id==me),ok=CH.fr.filter(f=>f.status=="accepted");
   const none=t=>`<p class="demo">${t}</p>`,line="padding:8px 0;border-top:1px solid rgba(255,255,255,.14)";
-  return `<div class="card"><b>Requests for you (${inc.length})</b>${inc.map(f=>`<div class="row sp" style="${line}"><b>${esc((f.requester&&f.requester.username)||"Member")}</b><span class="row"><button onclick="chRespond('${f.id}',true)">Accept</button><button class="o" onclick="chRespond('${f.id}',false)">Decline</button></span></div>`).join("")||none("No new requests.")}</div>
-<div class="card"><b>Sent by you (${out.length})</b>${out.map(f=>`<div class="row sp" style="${line}"><span>${esc((f.addressee&&f.addressee.username)||"Member")}</span><button class="o" onclick="chRemove('${chOid(f)}')">Cancel</button></div>`).join("")||none("No pending requests.")}</div>
-<div class="card"><b>My friends (${ok.length})</b>${ok.map(f=>`<div class="row sp" style="${line}"><b>${esc((chWho(f)||{}).username||"Member")}</b><span class="row"><button onclick="chFriendOpen('${chOid(f)}')">Chat</button><button class="o" onclick="chRemoveAsk('${chOid(f)}')">Remove</button></span></div>`).join("")||none("No friends yet. Use Find people to add someone.")}</div>`};
-const chFindBox=()=>`<div class="card"><b>${ic("search",17)} Find people</b><p class="demo">Search by username. You can add people in your age group, and administrators. They must accept your request.</p>
+  return `<div class="card"><b>Requests for you (${inc.length})</b>${inc.map(f=>`<div class="row sp" style="${line}"><span><b>${esc((f.requester&&f.requester.username)||"Member")}</b><br><small>${chWhen(f.created_at)}</small></span><span class="row"><button onclick="chRespond('${f.id}',true)">Accept</button><button class="o" onclick="chRespond('${f.id}',false)">Decline</button></span></div>`).join("")||none("No new requests.")}</div>
+<div class="card"><b>Sent by you (${out.length})</b>${out.map(f=>`<div class="row sp" style="${line}"><span>${esc((f.addressee&&f.addressee.username)||"Member")}<br><small>${chWhen(f.created_at)}</small></span><button class="o" onclick="chRemove('${chOid(f)}')">Cancel</button></div>`).join("")||none("No pending requests.")}</div>
+<div class="card"><b>My friends (${ok.length})</b>${ok.map(f=>`<div class="row sp" style="${line}"><span><b>${esc((chWho(f)||{}).username||"Member")}</b><br><small>${chWhen(f.created_at)}</small></span><span class="row"><button onclick="chFriendOpen('${chOid(f)}')">Chat</button><button class="o" onclick="chRemoveAsk('${chOid(f)}')">Remove</button></span></div>`).join("")||none("No friends yet. Use Find people to add someone.")}</div>`};
+const chFindBox=()=>{if(!CH.suggestionsLoaded&&!CH.suggestionsBusy)chSuggestionsLoad();const inc=CH.fr.filter(f=>f.status=="pending"&&f.addressee_id==S.uid);return `<div class="card"><b>Friend requests for you (${inc.length})</b>${inc.map(f=>`<div class="row sp" style="padding:8px 0;border-top:1px solid rgba(255,255,255,.14)"><span><b>${esc((f.requester&&f.requester.username)||"Member")}</b><br><small>${chWhen(f.created_at)}</small></span><span class="row"><button onclick="chRespond('${f.id}',true)">Accept</button><button class="o" onclick="chRespond('${f.id}',false)">Decline</button></span></div>`).join("")||`<p class="demo">No new requests.</p>`}</div>
+<div class="card"><b>${ic("users",17)} People You May Know (${CH.suggestions.length}/20)</b><p class="demo">Members in your age group who are not already your friends or have a pending request. Add someone and they can accept under this tab.</p>${CH.suggestionsErr?`<p class="err" role="alert">${esc(CH.suggestionsErr)}</p>`:""}${CH.suggestionsBusy?`<p class="demo">Loading people…</p>`:CH.suggestions.map(chSuggestRow).join("")||`<p class="demo">No suggestions right now.</p>`}</div>
+<div class="card"><b>${ic("search",17)} Search by username</b><p class="demo">Search for someone else. Friend requests must be accepted before a friendship is made.</p>
 <div class="row"><input id="fq" maxlength="24" placeholder="Username" aria-label="Search by username" value="${esc(CH.q)}" onkeydown="if(event.key=='Enter')chFind()" style="flex:1"><button onclick="chFind()">Search</button></div>
-${CH.res?(CH.res.map(x=>`<div class="row sp" style="padding:8px 0;border-top:1px solid rgba(255,255,255,.14)"><span><b>${esc(x.username)}</b>${x.is_admin?` <span class="tag">admin</span>`:""}<br><small>${esc(x.state||"")}</small></span><button onclick="chAdd('${x.id}')">Add</button></div>`).join("")||`<p class="demo">No one found.</p>`):""}</div>`;
+${CH.res?(CH.res.map(x=>`<div class="row sp" style="padding:8px 0;border-top:1px solid rgba(255,255,255,.14)"><span><b>${esc(x.username)}</b>${x.is_admin?` <span class="tag">admin</span>`:""}<br><small>${esc(x.state||"")}</small></span><button onclick="chAdd('${x.id}')">Add Friend</button></div>`).join("")||`<p class="demo">No one found.</p>`):""}</div>`};
 const chTab=()=>{
   if(CH.tab=="Friends")return chFriends();
-  if(CH.tab=="Find people")return chFindBox();
+  if(CH.tab=="Find Friends")return chFindBox();
   const fc=CH.convs.filter(c=>c.kind=="friend");
   return chMatchBox()+`<div class="card"><b>${ic("users",17)} Friend chats</b>${fc.map(chRow).join("")||`<p class="demo">No friend chats yet. Add friends in Find people.</p>`}</div>`};
 
 VIEWS.chatlist=()=>{
-  if(U.guest||!S.uid||!SB)return `<button class="o" onclick="go('community')">← Community</button><div class="card c"><h3>Chat</h3><p>Log in to chat.</p><button class="full" onclick="go('login')">Log in or sign up</button></div>`;
+  if(U.guest||!S.uid||!SB)return `<button class="o" onclick="go('home')">← Home</button><div class="card c"><h3>Chat</h3><p>Log in to chat.</p><button class="full" onclick="go('login')">Log in or sign up</button></div>`;
   if(!CH.loaded&&!CH.busy)chLoad();
   const reqs=CH.fr.filter(f=>f.status=="pending"&&f.addressee_id==S.uid).length;
-  return `<button class="o" onclick="go('community')">← Community</button>
+  return `<button class="o" onclick="go('home')">← Home</button>
 <div class="card dk"><b>${ic("chat",18)} Private chat</b><p>One-to-one only, never a group. Conversations may be reviewed by administrators to prevent fraud and abuse.</p></div>
-<div class="row">${["Chats","Friends","Find people"].map(t=>`<button class="${CH.tab==t?"":"o"}" onclick="CH.tab='${t}';CH.err='';R()">${t}${t=="Friends"&&reqs?` (${reqs})`:""}</button>`).join("")}</div>
+<div class="row">${["Chats","Friends","Find Friends"].map(t=>`<button class="${CH.tab==t?"":"o"}" onclick="CH.tab='${t}';CH.err='';R()">${t}${t=="Friends"&&reqs?` (${reqs})`:""}</button>`).join("")}</div>
 ${CH.err?`<div class="err" role="alert">${esc(CH.err)}</div>`:""}
 ${!CH.loaded?`<p class="c">Loading…</p>`:chTab()}`};

@@ -19,12 +19,14 @@ const authMsg=e=>{const m=((e&&e.message)||"").toLowerCase();
   return "Something went wrong. Try again."};
 
 // ---- Local data belongs to one person: clear it when a different account signs in on this device ----
-const resetLocal=()=>{["pts","games","streak","last","msgs","peers","photo","gift","kind","ny","daily","events","hl"].forEach(k=>delete S[k]);S.pts=0;S.games=0;S.msgs={}};
+const resetLocal=()=>{["pts","games","streak","last","msgs","peers","photo","photoPath","gift","kind","ny","daily","events","hl"].forEach(k=>delete S[k]);S.pts=0;S.games=0;S.msgs={}};
 
 // ---- Load my profile from the database into the app. Returns true when the person may continue. ----
 const loadMe=async u=>{
-  let p=await SB.from("profiles").select("username,gender,state,current_state,bio,interests,role,status,suspended_until,pts").eq("id",u.id).single();
-  if(p.error&&/pts|column|schema/i.test(p.error.message||""))p=await SB.from("profiles").select("username,gender,state,current_state,bio,interests,role,status,suspended_until").eq("id",u.id).single();
+  let p=await SB.from("profiles").select("username,gender,state,current_state,bio,interests,role,status,suspended_until,pts,avatar_path").eq("id",u.id).single();
+  if(p.error&&/pts|column|schema/i.test(p.error.message||""))p=await SB.from("profiles").select("username,gender,state,current_state,bio,interests,role,status,suspended_until,avatar_path").eq("id",u.id).single();
+  if(p.error&&/avatar_path|column|schema/i.test(p.error.message||""))p=await SB.from("profiles").select("username,gender,state,current_state,bio,interests,role,status,suspended_until,pts").eq("id",u.id).single();
+  if(p.error&&/pts|avatar_path|column|schema/i.test(p.error.message||""))p=await SB.from("profiles").select("username,gender,state,current_state,bio,interests,role,status,suspended_until").eq("id",u.id).single();
   const d=await SB.from("private_info").select("dob").eq("id",u.id).single();
   if(p.error){
     if(p.error.code=="PGRST116"){await SB.auth.signOut();notice("Your profile could not be found. Please sign up again or contact the NaijaStackForge team.");return false}
@@ -33,13 +35,13 @@ const loadMe=async u=>{
   const x=p.data,off=x.status=="blocked"||(x.status=="suspended"&&(!x.suspended_until||new Date(x.suspended_until)>new Date()));
   if(off){await SB.auth.signOut();go("login");U.err="This account is not active. Please contact the NaijaStackForge team.";R();return false}
   if(S.uid&&S.uid!==u.id)resetLocal();
-  Object.assign(S,{uid:u.id,email:u.email,user:x.username,gender:x.gender||"",state:x.state||"",curState:x.current_state||"",bio:x.bio||"",interests:x.interests||[],role:x.role,dob:d.data?d.data.dob:S.dob,out:false});
+  Object.assign(S,{uid:u.id,email:u.email,user:x.username,gender:x.gender||"",state:x.state||"",curState:x.current_state||"",bio:x.bio||"",interests:x.interests||[],role:x.role,photoPath:x.avatar_path||"",dob:d.data?d.data.dob:S.dob,out:false});
   delete S.pwh;delete S.salt;S.pts=Math.max(S.pts||0,x.pts||0);sv();if(typeof feedReset=="function")feedReset();if(typeof chReset=="function")chReset();return true};
 
 // ---- Save profile edits online (called after profile edits and state changes) ----
 const pushProfile=async()=>{
   if(!SB||!S.uid)return;
-  const r=await SB.from("profiles").update({username:S.user,gender:S.gender||null,state:S.state||null,current_state:S.curState||null,bio:S.bio||null,interests:S.interests||[]}).eq("id",S.uid);
+  const r=await SB.from("profiles").update({username:S.user,gender:S.gender||null,state:S.state||null,current_state:S.curState||null,bio:S.bio||null,interests:S.interests||[],avatar_path:S.photoPath||null}).eq("id",S.uid);
   if(r.error)notice("Your changes are saved on this device, but could not be saved online. "+(/duplicate|unique/i.test(r.error.message)?"That username is already taken.":"Please try again later."))};
 
 // ---- LOG IN ----

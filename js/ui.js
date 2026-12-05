@@ -17,10 +17,16 @@ const avatar=(g,size)=>pic(g=="Female"?"avatar-f.png":"avatar-m.png",g=="Female"
 const guestStop=()=>{if(!U.guest)return false;go("login");U.err="Log in or sign up to use this feature.";R();return true};
 const startGuest=()=>{U.guest=true;go("home")};
 const guestBar=()=>U.guest&&NAVVIEWS.includes(U.v)?`<div class="gbar"><span>${ic("eye",15)} You're browsing as a guest. Log in to play, chat and join in.</span><button onclick="go('login')">Log in</button></div>`:"";
+const formKey=(el,i)=>el.id?"id:"+el.id:el.name?"name:"+el.name:el.getAttribute("aria-label")?el.tagName+":aria:"+el.getAttribute("aria-label"):el.placeholder?el.tagName+":ph:"+el.placeholder:"index:"+i;
+const formFields=root=>{const seen=new Map();return [...root.querySelectorAll("input,textarea,select")].map((el,i)=>{const base=formKey(el,i),n=seen.get(base)||0;seen.set(base,n+1);return [el,base+"#"+n]})};
 const R=()=>{
-  const a=$("#app");a.className=U.v=="admin"?"w":U.v=="landing"?"lp":"";
+  const a=$("#app"),renderedView=U.v,oldFields=formFields(a),saved=new Map();let activeKey="",sel=null;
+  oldFields.forEach(([el,k])=>{if(el.type=="file")return;const state={value:el.value,checked:el.checked};if(el===document.activeElement){activeKey=k;try{sel=[el.selectionStart,el.selectionEnd]}catch(e){}}saved.set(k,state)});
+  a.className=U.v=="admin"?"w":U.v=="landing"?"lp":"";
   document.body.classList.toggle("ds",U.v!="landing");
   a.innerHTML=guestBar()+(VIEWS[U.v]||VIEWS.login)()+(U.modal?`<div class="mod" onclick="if(event.target===this)closeModal()"><div class="card" role="dialog" aria-modal="true">${U.modal}</div></div>`:"")+(NAVVIEWS.includes(U.v)?nav():"");
+  if(U.v==renderedView){let focusEl=null;formFields(a).forEach(([el,k])=>{const v=saved.get(k);if(!v||el.type=="file")return;if(el.type=="checkbox"||el.type=="radio")el.checked=v.checked;else el.value=v.value;if(k==activeKey)focusEl=el});if(focusEl){focusEl.focus({preventScroll:true});if(sel&&typeof focusEl.setSelectionRange=="function")try{focusEl.setSelectionRange(sel[0],sel[1])}catch(e){}}}
+  if(typeof feedHydrateImages=="function")feedHydrateImages();
   if(typeof tick=="function")tick();
   uxEnhance();
 };
@@ -78,26 +84,26 @@ book:'<path d="M12 6.9C10.4 5.5 8.3 4.9 5.6 4.9H3.5v13.4h2.1c2.7 0 4.8.6 6.4 2 1
 };
 const ic=(n,s=20,fill=false)=>`<svg class="ic" width="${s}" height="${s}" viewBox="0 0 24 24" fill="${fill?"currentColor":"none"}" stroke="${fill?"none":"currentColor"}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${IC[n]||""}</svg>`;
 
-const nav=()=>{const act={statepage:"states",quiz:"games",chatlist:"community",chat:"community"}[U.v]||U.v;return `<nav class="nav" aria-label="Main">${[["home","home","Home"],["events","events","Events"],["states","map","States"],["games","games","Games"],["community","chat","Community"],["profile","user","Profile"]].map(x=>`<button class="${act==x[0]?"a":""}"${act==x[0]?' aria-current="page"':""} onclick="go('${x[0]}')"><span>${ic(x[1],22)}</span>${x[2]}</button>`).join("")}</nav>`};
+const nav=()=>{const act={statepage:"states",quiz:"games",chatlist:"community",chat:"community"}[U.v]||U.v;return `<nav class="nav" aria-label="Main">${[["home","home","Home"],["events","events","Events"],["states","map","States"],["games","games","Games"],["community","chat","Chat"],["profile","user","Profile"]].map(x=>`<button class="${act==x[0]?"a":""}"${act==x[0]?' aria-current="page"':""} onclick="go('${x[0]}')"><span>${ic(x[1],22)}</span>${x[2]}</button>`).join("")}</nav>`};
 // State picker (used on Select Your State and Chat Info)
 const tiles=()=>ST.filter(s=>s[0].toLowerCase().includes(U.q.toLowerCase())).map(s=>`<button class="st ${S.state==s[0]?"on":""}" aria-pressed="${S.state==s[0]}" onclick="${U.v=="states"?"viewState":"pick"}('${s[0]}')">${flag(26)}<b>${s[0]}</b><small>${s[1]}</small></button>`).join("")||`<div class="card c empty"><span class="eic">${ic("map",26)}</span><b>No state matches "${esc(U.q)}"</b><p class="demo">Check the spelling and try again.</p></div>`;
 const grid=()=>`<input placeholder="Search states" aria-label="Search states" value="${esc(U.q)}" oninput="U.q=this.value;$('#gridbox').innerHTML=tiles()"><div class="grid" id="gridbox">${tiles()}</div>`;
 
 /* ===== LEADERBOARD (Step 3): real Top Five from the database + initials avatars ===== */
-const LB={list:null,busy:false,loaded:false};
-const av=(name,size=22,me=false)=>me&&S.photo?mypic(size):`<span class="av" style="--s:${size}px" aria-hidden="true">${esc(((name||"").trim().charAt(0)||"?").toUpperCase())}</span>`;
+const LB={list:null,avatars:{},busy:false,loaded:false};
+const av=(name,size=22,me=false,path="")=>path?photoHtml(path,size):me&&(S.photoPath||S.photo)?mypic(size):`<span class="av" style="--s:${size}px" aria-hidden="true">${esc(((name||"").trim().charAt(0)||"?").toUpperCase())}</span>`;
 const syncPts=()=>{if(!SB||!S.uid||!(S.pts>0))return;SB.rpc("sync_pts",{p:S.pts|0}).then(r=>{if(r&&r.error)console.warn("points sync:",r.error.message)})};
 const lbLoad=async()=>{
   if(!SB||LB.busy)return;LB.busy=true;
   const r=await SB.rpc("top_five");
+  if(!r.error&&Array.isArray(r.data)){LB.list=r.data;const names=r.data.map(x=>x.username);if(names.length){const a=await SB.from("profiles").select("username,avatar_path").in("username",names);LB.avatars={};if(!a.error)(a.data||[]).forEach(x=>{if(x.avatar_path)LB.avatars[x.username]=x.avatar_path})}}
   LB.busy=false;LB.loaded=true;
-  if(!r.error&&Array.isArray(r.data))LB.list=r.data;
-  if(U.v=="home")R()};
+  if(U.v=="home"||U.v=="games"||U.v=="quiz")R()};
 const board=()=>{
   if(SB&&!LB.loaded&&!LB.busy)lbLoad();
   const l=LB.list||[];
-  const meChip=`<span class="chip lbrow me">${av(S.user||"You",22,true)}${esc(S.user||"You")} · ${S.pts}</span>`;
-  const rows=l.map((x,i)=>`<span class="chip lbrow r${i+1}"><b class="lbrank">${i+1}</b>${av(x.username)}${esc(x.username)} · ${x.pts}</span>`);
+  const meChip=`<span class="chip lbrow me">${av(S.user||"You",22,true,S.photoPath)}${esc(S.user||"You")} · ${S.pts}</span>`;
+  const rows=l.map((x,i)=>`<span class="chip lbrow r${i+1}"><b class="lbrank">${i+1}</b><a href="#" class="avatar-link" aria-label="View ${esc(x.username)}'s profile" onclick="if(typeof feedMemberByName=='function')feedMemberByName('${esc(x.username)}');return false">${av(x.username,22,false,LB.avatars[x.username])}</a><a href="#" class="lnk" onclick="if(typeof feedMemberByName=='function')feedMemberByName('${esc(x.username)}');return false">${esc(x.username)}</a> · ${x.pts}</span>`);
   if(S.uid&&!l.some(x=>x.username==(S.user||"")))rows.push(meChip);
   else if(!rows.length)rows.push(S.uid?meChip:`<span class="chip lbrow">Log in to earn your place on the board</span>`);
   return `<div class="lb"><b class="m">${ic("trophy",16)} Top Five Leaderboard</b><div class="row">${rows.join("")}</div>${l.length?"":`<small class="demo">${S.uid?"The board fills up as members play and earn points.":"Real ranking arrives with accounts — log in to join."}</small>`}</div>`};

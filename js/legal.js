@@ -8,7 +8,7 @@
    ⚠ This text is NOT legal advice — have a qualified person review it before launch. */
 const LEGAL_EMAIL="aguval007@gmail.com";
 const LEGAL_OPERATOR="oke-c-web";
-const legalHead=t=>`<button class="o" onclick="go(U.leg||'login')">← Back</button><div class="card"><h2>${t}</h2><p class="demo">Last updated: 3 December 2026 · NaijaStackForge · Operated by ${esc(LEGAL_OPERATOR)}</p></div>`;
+const legalHead=t=>`<button class="o" onclick="go(U.leg||'login')">← Back</button><div class="card"><h2>${t}</h2><p class="demo">Last updated: 5 December 2026 · NaijaStackForge · Operated by ${esc(LEGAL_OPERATOR)}</p></div>`;
 
 VIEWS.privacy=()=>legalHead("Privacy Policy")+`
 <div class="card">
@@ -16,9 +16,10 @@ VIEWS.privacy=()=>legalHead("Privacy Policy")+`
 <p>NaijaStackForge ("we", "us") is operated by ${esc(LEGAL_OPERATOR)}. Contact: ${esc(LEGAL_EMAIL)}. The service is free and is for members aged 13 and over.</p>
 <h3>2. What we collect</h3>
 <p><b>Account:</b> your email address, username, gender, date of birth, your state and the state you live in, a short bio and up to 5 interests.</p>
-<p><b>Content you create:</b> posts, comments, private messages, events you add, and reports you file.</p>
+<p><b>Content you create:</b> posts, comments, private messages, events you add, and reports you file. Actions and text you submit in Gifts, Giving, and New Year (including wishlists and reflections) are also published as community posts. When you register, the app creates a short welcome post using your username and state so age-eligible members can welcome you; it can be liked and commented on like other posts.</p>
 <p><b>Activity:</b> points, games played, daily streak, kindness log, gift-exchange and New Year entries.</p>
-<p><b>Your profile photo stays on your device</b> (browser storage). It is not uploaded unless a future version clearly says so here first.</p>
+<p><b>Your profile avatar</b> is stored in private cloud storage. Signed-in members who are permitted to view your profile may see it; your age group and block settings continue to apply.</p>
+<p><b>Photos attached to community posts</b> are uploaded to private cloud storage. Signed-in members who are permitted to view the linked post can view the photo. Community posts may include a caption, category, state and timestamp. Do not upload private or identifying images; posted content is not end-to-end encrypted.</p>
 <h3>3. Where it is stored</h3>
 <p>Account data and content are stored in our Supabase cloud database. Some app data (points, saved events, drafts) is kept in your browser's local storage. Messages and posts are <b>not end-to-end encrypted</b>.</p>
 <h3>4. Who can see your information</h3>
@@ -44,7 +45,7 @@ VIEWS.terms=()=>legalHead("Terms of Service")+`
 <h3>4. Chat rules</h3>
 <p>Chat is one-to-one only — never groups. Adults cannot start private chats with under-18s. Administrators may review conversations to keep members safe; every review is logged with the admin's name and reason.</p>
 <h3>5. Your content</h3>
-<p>You keep ownership of what you post. You give us permission to store, display and moderate it in order to run the service — including hiding content that breaks these rules.</p>
+<p>You keep ownership of what you post. You give us permission to store, display and moderate it in order to run the service — including hiding content that breaks these rules. A short welcome post using your username and state is created when you register. Text and actions you submit in Gifts, Giving, and New Year are also published as community posts for members permitted to view them.</p>
 <h3>6. Moderation</h3>
 <p>Administrators may hide content, suspend, block or delete accounts, and end chats or friendships, with reasons recorded in an audit log. You can block and report anyone at any time.</p>
 <h3>7. Free service — no warranty</h3>
